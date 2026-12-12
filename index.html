@@ -1,1162 +1,478 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>聖誕神祕拍賣會 · 2026.12.26 C15</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-cream: #FBF8F3;
-      --card-white: #FFFFFF;
-      --wine-red: #8B2626;
-      --wine-dark: #6E1D1D;
-      --pine-green: #2F4F3E;
-      --coffee-brown: #4A382E;
-      --warm-taupe: #8C7A6B;
-      --border-soft: #E6DDD2;
-    }
-    body {
-      background-color: var(--bg-cream);
-      background-image: radial-gradient(#E3D8CA 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: var(--coffee-brown);
-      font-family: 'Noto Sans TC', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
-    .font-en-serif { font-family: 'Cormorant Garamond', serif; }
-    .card-zen {
-      background: var(--card-white);
-      border: 1px solid var(--border-soft);
-      box-shadow: 0 8px 24px -6px rgba(74, 56, 46, 0.08);
-    }
-    .btn-wine {
-      background-color: var(--wine-red);
-      color: #FFF;
-      transition: all 0.2s ease;
-    }
-    .btn-wine:active { transform: scale(0.98); background-color: var(--wine-dark); }
-    .btn-wine:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-pine {
-      background-color: var(--pine-green);
-      color: #FFF;
-      transition: all 0.2s ease;
-    }
-    .btn-pine:active { transform: scale(0.98); }
-    .btn-pine:disabled { opacity: 0.45; cursor: not-allowed; }
-    .badge-red { background-color: #FCE8E8; color: #8B2626; border: 1px solid #F5C2C2; }
-    .badge-blue { background-color: #E8F1F8; color: #24527A; border: 1px solid #C2DCF0; }
-    .badge-green { background-color: #E7F2EC; color: #2F4F3E; border: 1px solid #C3DFCE; }
-    @keyframes pulseSoft {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-    .animate-pulse-soft { animation: pulseSoft 2s infinite; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>聖誕神祕拍賣會 · C15</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#FBF8F3;color:#4A382E;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;padding-bottom:48px;line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:rgba(251,248,243,.95);border-bottom:1px solid #E6DDD2;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:17px;color:#8B2626}
+h2{font-size:19px;margin-bottom:6px}
+h3{font-size:15px;margin-bottom:8px}
+.sub{font-size:11px;color:#8C7A6B}
+.badge{font-size:11px;padding:3px 9px;border-radius:99px;background:#EFE9E0;color:#8C7A6B;font-weight:700}
+.badge.ok{background:#E7F2EC;color:#2F4F3E}
+.badge.err{background:#FCE8E8;color:#8B2626}
+main{max-width:480px;margin:0 auto;padding:14px}
+.card{background:#FFF;border:1px solid #E6DDD2;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(74,56,46,.06)}
+.row{display:flex;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #DFD5C7;background:#F9F6F0;font-size:14px;color:#4A382E;margin-top:4px;margin-bottom:10px}
+input:focus,textarea:focus{outline:none;border-color:#8B2626;background:#FFF}
+button{width:100%;padding:11px 14px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+.btn-wine{background:#8B2626;color:#FFF}
+.btn-pine{background:#2F4F3E;color:#FFF}
+.btn-soft{background:#F4EFE6;color:#4A382E;border:1px solid #E2D7C7;font-size:12px;padding:8px}
+.btn-tab{background:#F9F6F0;color:#6E5A4F;border:1px solid #E6DDD2;padding:9px;font-size:13px}
+.btn-tab.active{background:#8B2626;color:#FFF;border-color:#8B2626}
+.num-box{padding:12px;border-radius:12px;text-align:center}
+.num-good{background:#FDF6F6;border:1px solid #F2D5D5;color:#8B2626}
+.num-bad{background:#F4F8FC;border:1px solid #D2E3F3;color:#24527A}
+.big-num{font-size:32px;font-weight:800;margin-top:2px}
+.item-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#F9F6F0;border:1px solid #EBE2D5;border-radius:10px;margin-bottom:6px;font-size:13px}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700}
+.tag-g{background:#E7F2EC;color:#2F4F3E}
+.tag-w{background:#FEF3C7;color:#92400E}
+.tag-r{background:#FCE8E8;color:#8B2626}
+.tag-b{background:#E8F1F8;color:#24527A}
+.pitch-box{background:#FFF;border:1px solid #EFE8DE;border-radius:10px;padding:10px;font-size:13px;text-align:left;margin-top:8px}
+.warn{padding:10px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;margin-top:8px}
+.hidden{display:none!important}
+#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:50;width:90%;max-width:420px;padding:11px 14px;border-radius:12px;color:#FFF;font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+</style>
 </head>
-<body class="min-h-screen pb-16">
+<body>
+<header>
+  <div>
+    <div class="sub">🎄 2026.12.26 · 18:00 · C15</div>
+    <h1>聖誕神祕拍賣會</h1>
+  </div>
+  <div id="syncBadge" class="badge">尚未連線</div>
+</header>
+<div id="toast" class="hidden"></div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-[#FBF8F3]/95 backdrop-blur border-b border-[#E6DDD2] px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between">
-      <div>
-        <div class="text-[11px] tracking-widest text-[#8C7A6B] font-medium">🎄 2026.12.26 · 18:00 · C15</div>
-        <h1 class="font-serif-tc text-lg font-bold text-[#8B2626] leading-tight">聖誕神祕拍賣會</h1>
+<main>
+  <!-- 登入大廳 -->
+  <section id="vLogin" class="card">
+    <div style="text-align:center;margin-bottom:12px">
+      <span class="badge ok">超輕量即時同步版</span>
+      <h2 style="margin-top:6px">進入聖誕拍賣會場</h2>
+      <div class="sub">前一週抽籤投稿 · 當天輸入相同名字恢復進度</div>
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <button id="tJoin" class="btn-tab active" onclick="swTab('join')">🎟️ 加入現有房間</button>
+      <button id="tCreate" class="btn-tab" onclick="swTab('create')">👑 主持人建新房</button>
+    </div>
+    <div id="fJoin">
+      <label class="sub"><b>房間代碼（點連結會自動帶入）</b></label>
+      <input id="inRoom" placeholder="例如：xmas1226-ab12">
+      <label class="sub"><b>你的名字（當天請輸入相同名字）</b></label>
+      <input id="inName" placeholder="請輸入名字或暱稱">
+      <button id="bJoin" class="btn-pine" onclick="joinRoom()">✨ 進入房間並抽籤 / 登入</button>
+    </div>
+    <div id="fCreate" class="hidden">
+      <div style="background:#FAF4EC;border:1px solid #EADBC8;padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px">
+        👑 系統將自動建立專屬雲端房間並產生邀請連結，貼到 LINE 群組即可讓大家免打房號加入！
       </div>
-      <div id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-[#EFE9E0] text-[#8C7A6B] flex items-center gap-1.5 font-medium">
-        <span class="w-2 h-2 rounded-full bg-stone-400"></span>
-        <span>尚未連線房間</span>
+      <label class="sub"><b>主持人名字（你也是 7 位玩家之一）</b></label>
+      <input id="inHost" placeholder="請輸入主持人名字">
+      <button id="bCreate" class="btn-wine" onclick="createRoom()">✨ 建立雲端房間並取得連結</button>
+    </div>
+  </section>
+
+  <!-- 房間主畫面 -->
+  <section id="vRoom" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div class="sub">目前身分</div>
+          <b id="dName" style="font-size:15px">-</b> <span id="dHost" class="tag tag-r hidden">主持人</span>
+        </div>
+        <div style="text-align:right">
+          <div class="sub">房號代碼</div>
+          <code id="dRoom" style="font-size:12px;font-weight:700;color:#2F4F3E">-</code>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn-soft" style="flex:2" onclick="copyLink()">📋 複製邀請連結</button>
+        <button class="btn-soft" style="flex:1" onclick="poll(true)">🔄 同步</button>
+        <button class="btn-soft" style="flex:1" onclick="logout()">登出</button>
       </div>
     </div>
-  </header>
 
-  <!-- Toast Notification -->
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md hidden">
-    <div id="toastInner" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 bg-[#4A382E] text-white"></div>
-  </div>
-
-  <!-- Main Container -->
-  <main class="max-w-lg mx-auto px-4 pt-5">
-
-    <!-- ==================== VIEW 0: LOGIN / LOBBY ==================== -->
-    <section id="viewLogin" class="space-y-4">
-      <div class="card-zen rounded-2xl p-6 text-center space-y-2">
-        <div class="inline-block px-3 py-1 rounded-full bg-[#F3ECE1] text-[#6E5A4F] text-xs font-medium">
-          Safari / Chrome 跨手機即時同步版
+    <!-- 階段一：行前抽籤與交稿 -->
+    <div id="sPrep">
+      <div class="card">
+        <h3>🎁 你的專屬禮物編號（嚴格保密）</h3>
+        <div class="sub" style="margin-bottom:10px">全場統一貼<b>單色編號貼紙</b>，系統已記錄屬性，切勿讓同行親友看到！</div>
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="num-box num-good"><div style="font-size:12px;font-weight:700">🔴 精選好禮</div><div id="myG" class="big-num">#-</div></div>
+          <div class="num-box num-bad"><div style="font-size:12px;font-weight:700">🔵 趣味小物</div><div id="myB" class="big-num">#-</div></div>
         </div>
-        <h2 class="font-serif-tc text-2xl font-bold text-[#4A382E]">進入聖誕拍賣會場</h2>
-        <p class="text-xs text-[#8C7A6B] leading-relaxed">
-          活動前一週抽籤投稿、活動當天輸入相同名字即可恢復進度！
-        </p>
+        <label class="sub" style="color:#8B2626"><b>給 <span id="lblG">#-</span>（精選好禮）的不說謊介紹詞：</b></label>
+        <textarea id="txtG" rows="2" placeholder="只能陳述事實不能說謊！可真誠推薦或反向吐槽..."></textarea>
+        <label class="sub" style="color:#24527A"><b>給 <span id="lblB">#-</span>（趣味小物）的不說謊介紹詞：</b></label>
+        <textarea id="txtB" rows="2" placeholder="只能陳述事實不能說謊！可浮誇包裝或誠實描述..."></textarea>
+        <button id="bSave" class="btn-pine" onclick="savePitch()">💾 儲存 / 更新我的介紹詞</button>
+      </div>
 
-        <!-- Mode Switch Tabs -->
-        <div class="grid grid-cols-2 gap-2 pt-3">
-          <button id="tabJoin" onclick="switchLoginTab('join')" class="py-2.5 px-3 rounded-xl text-sm font-bold border transition bg-[#8B2626] text-white border-[#8B2626]">
-            🎟️ 加入現有房間
-          </button>
-          <button id="tabCreate" onclick="switchLoginTab('create')" class="py-2.5 px-3 rounded-xl text-sm font-bold border transition bg-[#F9F6F0] text-[#6E5A4F] border-[#E6DDD2]">
-            👑 主持人建新房間
-          </button>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <h3 style="margin:0">📋 全場報到與交稿進度</h3>
+          <span id="pCount" class="badge">0 / 7 人</span>
         </div>
+        <div id="pList"></div>
+      </div>
 
-        <!-- JOIN FORM -->
-        <div id="formJoin" class="pt-4 space-y-3 text-left">
-          <div>
-            <label class="block text-xs font-bold text-[#6E5A4F] mb-1">房間代碼（貼上連結會自動帶入）</label>
-            <input id="inputRoomId" type="text" placeholder="例如：xmas1226-abc" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F6F0] border border-[#DFD5C7] text-sm font-mono focus:outline-none focus:border-[#8B2626]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#6E5A4F] mb-1">你的名字（活動當天請輸入完全相同的名字）</label>
-            <input id="inputPlayerName" type="text" placeholder="請輸入你的暱稱或名字" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F6F0] border border-[#DFD5C7] text-sm focus:outline-none focus:border-[#8B2626]" />
-          </div>
-          <button id="btnJoinRoom" onclick="handleJoinRoom()" class="w-full btn-pine py-3 rounded-xl font-bold text-sm shadow-sm mt-2">
-            ✨ 進入房間並抽籤 / 登入
-          </button>
+      <div id="hostPrep" class="card hidden" style="border:2px solid #8B2626">
+        <span class="tag tag-r">主持人專屬後台</span>
+        <h3 style="margin-top:6px">🎤 100% 匿名讀稿小抄（依編號排序）</h3>
+        <div class="sub" style="margin-bottom:8px">已完全隱藏送禮者姓名與好壞標記，防止主持人破梗。</div>
+        <div id="hPitchList" style="max-height:240px;overflow-y:auto;margin-bottom:10px"></div>
+        <button class="btn-wine" onclick="startAuction()">🚀 全員到齊，啟動 14 輪拍賣</button>
+      </div>
+    </div>
+
+    <!-- 階段二：現場 14 輪競標 -->
+    <div id="sAuc" class="hidden">
+      <div class="card row" style="justify-content:space-between">
+        <div>
+          <div class="sub">剩餘拍賣點數</div>
+          <div style="font-size:26px;font-weight:800;color:#2F4F3E"><span id="myPts">100</span> <span class="sub">點</span></div>
+          <div id="myMax" class="sub" style="color:#8B2626">單次最高可出：90 點</div>
         </div>
-
-        <!-- CREATE FORM -->
-        <div id="formCreate" class="pt-4 space-y-3 text-left hidden">
-          <div class="p-3 rounded-xl bg-[#FAF4EC] border border-[#EADBC8] text-xs text-[#6E5A4F] leading-relaxed">
-            <strong>👑 主持人一鍵開房說明：</strong><br>
-            系統將自動建立專屬雲端房間並產生邀請連結。把連結貼到 LINE 群組，大家點開連房號都不用打！
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#6E5A4F] mb-1">主持人名字（你同時也是 7 位玩家之一）</label>
-            <input id="inputHostName" type="text" placeholder="請輸入主持人名字" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F6F0] border border-[#DFD5C7] text-sm focus:outline-none focus:border-[#8B2626]" />
-          </div>
-          <button id="btnCreateRoom" onclick="handleCreateRoom()" class="w-full btn-wine py-3 rounded-xl font-bold text-sm shadow-sm mt-2">
-            ✨ 建立雲端房間並取得邀請連結
-          </button>
+        <div style="text-align:right">
+          <div class="sub" style="margin-bottom:4px">已得標（上限 2 份）</div>
+          <div id="myWon"><span class="badge">尚未得標</span></div>
         </div>
       </div>
 
-      <div class="text-center text-[11px] text-[#9B8A7B]">
-        See you on December 26th · C15 Christmas Party
-      </div>
-    </section>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span id="rBadge" class="badge" style="background:#4A382E;color:#FFF">第 1 / 14 輪</span>
+          <span id="aStatus" style="font-size:12px;font-weight:700;color:#8B2626">等待主持人抽籤</span>
+        </div>
+        <div style="background:#FAF6F0;border:1px solid #E6DDD2;border-radius:12px;padding:14px;text-align:center">
+          <div class="sub">目前拍賣標的</div>
+          <div id="curLot" style="font-size:34px;font-weight:800;color:#8B2626">準備開拍</div>
+          <div id="curPitch" class="pitch-box hidden"></div>
+        </div>
 
-    <!-- ==================== VIEW 1: ACTIVE ROOM ==================== -->
-    <section id="viewRoom" class="space-y-4 hidden">
-
-      <!-- Room Info & Share Bar -->
-      <div class="card-zen rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[11px] text-[#8C7A6B]">目前登入身分</div>
-            <div class="font-bold text-base text-[#4A382E] flex items-center gap-1.5">
-              <span id="displayMyName">-</span>
-              <span id="displayHostTag" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-[#8B2626] text-white">主持人</span>
+        <div id="bidBox" class="hidden" style="margin-top:12px">
+          <div id="wSelf" class="warn" style="background:#FCE8E8;color:#8B2626">🤫 這是你自己的禮物！請保持撲克臉，本輪不可出價。</div>
+          <div id="wFull" class="warn" style="background:#E7F2EC;color:#2F4F3E">🎉 你已買滿 2 份禮物，本輪安心觀戰即可！</div>
+          <div id="bidForm">
+            <div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <span>目前最高出價：</span><b id="hiBid" style="color:#8B2626">尚無人出價 (0 點)</b>
             </div>
-          </div>
-          <div class="text-right">
-            <div class="text-[11px] text-[#8C7A6B]">房號代碼</div>
-            <div id="displayRoomCode" class="font-mono text-xs font-bold text-[#2F4F3E] bg-[#EEF4F0] px-2.5 py-1 rounded-lg">-</div>
+            <div class="row">
+              <input id="inBid" type="number" placeholder="輸入出價點數" style="margin:0;flex:1">
+              <button class="btn-wine" style="width:auto;padding:10px 16px" onclick="bid()">🙋‍♂️ 出價</button>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn-soft" onclick="addBid(5)">+5 點</button>
+              <button class="btn-soft" onclick="addBid(10)">+10 點</button>
+              <button class="btn-soft" onclick="addBid(20)">+20 點</button>
+            </div>
           </div>
         </div>
 
-        <div class="flex gap-2">
-          <button onclick="copyInviteLink()" class="flex-1 py-2 px-3 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE1D3] text-[#4A382E] text-xs font-bold flex items-center justify-center gap-1.5 border border-[#E2D7C7]">
-            📋 複製專屬邀請連結
-          </button>
-          <button onclick="manualRefresh()" class="py-2 px-3 rounded-xl bg-[#F4EFE6] text-[#4A382E] text-xs font-bold border border-[#E2D7C7]">
-            🔄 同步
-          </button>
-          <button onclick="logoutSession()" class="py-2 px-3 rounded-xl bg-[#F9F6F0] text-[#8C7A6B] text-xs border border-[#E6DDD2]">
-            切換帳號
-          </button>
-        </div>
-      </div>
-
-      <!-- ==================== STAGE 1: PRE-EVENT DRAW & PITCH ==================== -->
-      <div id="stagePrep" class="space-y-4">
-
-        <!-- My Secret Gift Numbers -->
-        <div class="card-zen rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-[#EFE8DE] pb-3">
-            <div>
-              <span class="text-[11px] font-bold text-[#8B2626] tracking-wider">SECRET NUMBERS</span>
-              <h3 class="font-serif-tc text-lg font-bold text-[#4A382E]">你的專屬禮物編號（請嚴格保密）</h3>
-            </div>
-            <span class="text-2xl">🎁</span>
-          </div>
-
-          <p class="text-xs text-[#7D6B5D] leading-relaxed">
-            請在家將對應的數字寫在禮物底部貼紙上。<strong>全場採用單色貼紙</strong>，系統已為你記錄好禮與小物屬性，切勿讓同行家人或朋友看到！
-          </p>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-xl bg-[#FDF6F6] border border-[#F2D5D5] text-center">
-              <div class="text-xs font-bold text-[#8B2626] mb-1">🔴 精選好禮 ($900-$1100)</div>
-              <div id="myGoodNum" class="font-en-serif text-4xl font-bold text-[#8B2626]">#-</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-[#F4F8FC] border border-[#D2E3F3] text-center">
-              <div class="text-xs font-bold text-[#24527A] mb-1">🔵 趣味小物 ($100-$150)</div>
-              <div id="myBadNum" class="font-en-serif text-4xl font-bold text-[#24527A]">#-</div>
-            </div>
-          </div>
-
-          <!-- Pitch Submission Form -->
-          <div class="pt-2 space-y-3">
-            <div class="text-xs font-bold text-[#4A382E]">✍️ 撰寫「不說謊」介紹詞（當天由主持人完全匿名代唸）</div>
-
-            <div>
-              <label class="block text-xs font-medium text-[#8B2626] mb-1">
-                給 <span id="labelGoodNum" class="font-bold">#- 號（精選好禮）</span> 的介紹詞：
-              </label>
-              <textarea id="inputGoodPitch" rows="2" placeholder="只能陳述事實不能說謊！可真誠推薦或反向吐槽..." class="w-full p-3 rounded-xl bg-[#F9F6F0] border border-[#E2D7C7] text-xs leading-relaxed focus:outline-none focus:border-[#8B2626]"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-[#24527A] mb-1">
-                給 <span id="labelBadNum" class="font-bold">#- 號（趣味小物）</span> 的介紹詞：
-              </label>
-              <textarea id="inputBadPitch" rows="2" placeholder="只能陳述事實不能說謊！可浮誇包裝或誠實描述..." class="w-full p-3 rounded-xl bg-[#F9F6F0] border border-[#E2D7C7] text-xs leading-relaxed focus:outline-none focus:border-[#24527A]"></textarea>
-            </div>
-
-            <button id="btnSavePitch" onclick="saveMyPitches()" class="w-full btn-pine py-2.5 rounded-xl text-xs font-bold shadow-sm">
-              💾 儲存 / 更新我的介紹詞
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Registration Progress -->
-        <div class="card-zen rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-serif-tc text-base font-bold text-[#4A382E]">📋 全場報到與交稿進度</h3>
-            <span id="playerCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#EFE9E0] text-[#4A382E]">0 / 7 人</span>
-          </div>
-          <div id="playerListContainer" class="space-y-2"></div>
-        </div>
-
-        <!-- HOST ONLY: Anonymous Teleprompter & Start Auction -->
-        <div id="hostPrepPanel" class="card-zen rounded-2xl p-5 space-y-4 border-2 border-[#8B2626]/30 hidden">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#8B2626] text-white">主持人專屬後台</span>
-              <h3 class="font-serif-tc text-base font-bold text-[#4A382E] mt-1">🎤 100% 匿名讀稿小抄（依編號排序）</h3>
-            </div>
-          </div>
-          <p class="text-xs text-[#8C7A6B]">
-            為防止連主持人自己也破梗，此清單<strong>完全隱藏送禮者姓名與好壞標記</strong>，僅依禮物編號顯示稿件。
-          </p>
-          <div id="hostPitchList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-
-          <div class="pt-2 border-t border-[#EFE8DE]">
-            <button onclick="startAuctionPhase()" class="w-full btn-wine py-3.5 rounded-xl font-bold text-sm shadow-md">
-              🚀 全員到齊，正式啟動派對競標（14 輪）
-            </button>
+        <div id="hostAuc" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px solid #EFE8DE">
+          <div class="sub" style="color:#8B2626;font-weight:700;margin-bottom:6px">👑 主持人控場面板</div>
+          <button id="bNext" class="btn-pine" onclick="drawLot()">🎲 隨機抽取下一份禮物</button>
+          <button id="bHammer" class="btn-wine hidden" onclick="hammer()">🔨 敲槌結標（最高價成交）</button>
+          <div id="rescueBox" class="hidden" style="background:#FFFBEB;border:1px solid #FCD34D;padding:10px;border-radius:10px;margin-top:8px">
+            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px">⚠️ 第 13/14 輪來源衝突自動救援</div>
+            <div id="rescueBtns"></div>
           </div>
         </div>
       </div>
 
-      <!-- ==================== STAGE 2: LIVE AUCTION (14 ROUNDS) ==================== -->
-      <div id="stageAuction" class="space-y-4 hidden">
-        <!-- My Wallet & Won Gifts -->
-        <div class="card-zen rounded-2xl p-4 flex items-center justify-between bg-gradient-to-r from-white to-[#FAF6F0]">
-          <div>
-            <div class="text-[11px] text-[#8C7A6B]">我的剩餘拍賣點數</div>
-            <div class="font-en-serif text-3xl font-bold text-[#2F4F3E]"><span id="myPoints">100</span> <span class="text-xs font-sans text-[#8C7A6B]">點</span></div>
-            <div id="myMaxBidHint" class="text-[11px] text-[#8B2626] font-medium mt-0.5">單次最高可出價：90 點</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[11px] text-[#8C7A6B] mb-1">已得標禮物（上限 2 份）</div>
-            <div id="myWonGifts" class="flex gap-1.5 justify-end">
-              <span class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-xs text-[#8C7A6B]">尚未得標</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Current Auction Lot Card -->
-        <div class="card-zen rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <span id="roundBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#4A382E] text-white">第 1 / 14 輪</span>
-            <span id="auctionStatusTag" class="text-xs font-bold text-[#8B2626]">等待主持人抽籤</span>
-          </div>
-
-          <div id="activeLotBox" class="p-4 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] text-center space-y-2">
-            <div class="text-xs text-[#8C7A6B]">目前拍賣標的</div>
-            <div id="currentLotNumber" class="font-en-serif text-5xl font-bold text-[#8B2626]">等待開拍</div>
-            <div id="currentLotPitch" class="text-sm text-[#4A382E] bg-white p-3.5 rounded-xl border border-[#EFE8DE] text-left leading-relaxed hidden"></div>
-          </div>
-
-          <!-- Player Bidding Controls -->
-          <div id="playerBidControls" class="space-y-3 hidden">
-            <div id="selfGiftWarning" class="p-3 rounded-xl bg-[#FCE8E8] text-[#8B2626] text-xs font-bold text-center hidden">
-              🤫 這份是你自己準備的禮物！請保持撲克臉，本輪不可出價。
-            </div>
-            <div id="fullQuotaWarning" class="p-3 rounded-xl bg-[#EEF4F0] text-[#2F4F3E] text-xs font-bold text-center hidden">
-              🎉 你已得標滿 2 份禮物，本輪安心觀戰即可！
-            </div>
-            <div id="bidInputArea" class="space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-[#6E5A4F] font-bold">目前最高出價：</span>
-                <span id="highestBidDisplay" class="font-bold text-[#8B2626]">尚無人出價 (0 點)</span>
-              </div>
-              <div class="flex gap-2">
-                <input id="inputBidAmount" type="number" min="1" max="90" placeholder="輸入出價點數" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F9F6F0] border border-[#DFD5C7] text-sm font-bold focus:outline-none focus:border-[#8B2626]" />
-                <button onclick="submitBid()" class="btn-wine px-5 py-2.5 rounded-xl font-bold text-sm">
-                  🙋‍♂️ 我要出價
-                </button>
-              </div>
-              <div class="flex gap-1.5 pt-1">
-                <button onclick="quickAddBid(5)" class="flex-1 py-1.5 rounded-lg bg-[#F4EFE6] text-xs font-bold text-[#4A382E]">+5 點</button>
-                <button onclick="quickAddBid(10)" class="flex-1 py-1.5 rounded-lg bg-[#F4EFE6] text-xs font-bold text-[#4A382E]">+10 點</button>
-                <button onclick="quickAddBid(20)" class="flex-1 py-1.5 rounded-lg bg-[#F4EFE6] text-xs font-bold text-[#4A382E]">+20 點</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Host Auction Controls -->
-          <div id="hostAuctionControls" class="pt-3 border-t border-[#EFE8DE] space-y-2.5 hidden">
-            <div class="text-[11px] font-bold text-[#8B2626]">👑 主持人控場面板</div>
-            <button id="btnDrawNext" onclick="drawNextGift()" class="w-full btn-pine py-3 rounded-xl font-bold text-sm">
-              🎲 隨機抽取下一份禮物
-            </button>
-            <button id="btnHammerDown" onclick="hammerDownLot()" class="w-full btn-wine py-3 rounded-xl font-bold text-sm hidden">
-              🔨 敲槌結標（以目前最高價成交）
-            </button>
-
-            <!-- Round 13/14 Conflict Rescue Box -->
-            <div id="conflictRescueBox" class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-2 hidden">
-              <div class="text-xs font-bold text-amber-900">⚠️ 偵測到第 13/14 輪來源衝突（剩餘玩家只能買到自己的禮物）</div>
-              <p class="text-[11px] text-amber-800 leading-relaxed">
-                系統已自動篩選出可安全換標的已完成玩家，點擊下方按鈕即可一鍵完成換標救援：
-              </p>
-              <div id="rescueOptionsList" class="space-y-1.5"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Auction History Log -->
-        <div class="card-zen rounded-2xl p-4 space-y-2">
-          <h4 class="text-xs font-bold text-[#6E5A4F]">📜 已結標紀錄（隱藏得標者以維持匿名）</h4>
-          <div id="auctionHistoryList" class="space-y-1.5 text-xs text-[#8C7A6B]">尚無結標紀錄</div>
-        </div>
+      <div class="card">
+        <h3>📜 已結標紀錄（匿名）</h3>
+        <div id="histList" class="sub">尚無結標紀錄</div>
       </div>
+    </div>
 
-      <!-- ==================== STAGE 3: FINAL REVEAL & BLIND SWAP ==================== -->
-      <div id="stageReveal" class="space-y-4 hidden">
-        <div class="card-zen rounded-2xl p-6 text-center space-y-2 border-2 border-[#8B2626]/30">
-          <div class="text-xs font-bold tracking-widest text-[#8B2626]">THE TRUTH REVEALED</div>
-          <h2 class="font-serif-tc text-2xl font-bold text-[#4A382E]">🎭 聖誕詐欺拍賣會 · 真相揭曉</h2>
-          <p class="text-xs text-[#7D6B5D] leading-relaxed">
-            所有競標結束！現在揭曉每份禮物的真實身分（🔴 精選好禮 / 🔵 趣味小物），並自動配對「雙好禮」與「雙小物」夥伴進行盲選平衡交換！
-          </p>
-        </div>
-
-        <!-- Blind Swap Pairing Result -->
-        <div class="card-zen rounded-2xl p-5 space-y-3">
-          <h3 class="font-serif-tc text-base font-bold text-[#8B2626]">⚖️ 智慧避嫌盲選交換配對</h3>
-          <p class="text-xs text-[#7D6B5D]">
-            請「雙好禮夥伴」將兩份禮物背在身後，由「雙小物夥伴」直接報出上方建議的編號進行盲選（嚴禁偷掂重量，且系統已自動避開自己原本送出的禮物）：
-          </p>
-          <div id="swapPairsContainer" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Full Roster Results -->
-        <div class="card-zen rounded-2xl p-5 space-y-3">
-          <h3 class="font-serif-tc text-base font-bold text-[#4A382E]">🎁 全員最終戰果總覽</h3>
-          <div id="finalRosterContainer" class="space-y-2.5"></div>
-        </div>
-
-        <div id="hostResetBox" class="hidden pt-2">
-          <button onclick="resetEntireRoom()" class="w-full py-3 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold">
-            🔄 重置本房間（清空紀錄重新開始）
-          </button>
-        </div>
+    <!-- 階段三：真相揭曉與智慧盲選交換 -->
+    <div id="sRev" class="hidden">
+      <div class="card" style="text-align:center;border:2px solid #8B2626">
+        <div class="sub" style="color:#8B2626;font-weight:700">THE TRUTH REVEALED</div>
+        <h2>🎭 聖誕詐欺拍賣會 · 真相揭曉</h2>
+        <div class="sub">揭曉每份禮物屬性，並自動配對「雙好禮」與「雙小物」夥伴進行避嫌盲選交換！</div>
       </div>
-
-    </section>
+      <div class="card">
+        <h3 style="color:#8B2626">⚖️ 智慧避嫌盲選交換配對</h3>
+        <div class="sub" style="margin-bottom:8px">雙好禮者將兩份背在身後，由雙小物者直接報出建議編號盲選（已自動避開自己原本送出的禮物）：</div>
+        <div id="swapList"></div>
+      </div>
+      <div class="card">
+        <h3>🎁 全員最終戰果總覽</h3>
+        <div id="revList"></div>
+      </div>
+      <button id="bReset" class="btn-soft hidden" onclick="resetRoom()">🔄 重置本房間重新開始</button>
+    </div>
   </main>
 
-  <script>
-    // ==================== CLOUD ENGINE (iOS Safari CORS-Safe Engine) ====================
-    const TOPIC_PREFIX = 'c15_xmas_auction_2026_';
-    let currentRoomId = '';
-    let myNormalizedName = '';
-    let isHostUser = false;
-    let roomState = null;
-    let pollTimer = null;
-    let isSyncing = false;
+<script>
+const PFX='c15_xmas_2026_';
+let rid='',meNorm='',isHost=false,st=null,tmr=null,busy=false;
+const $=id=>document.getElementById(id);
+const norm=s=>(s||'').trim().toLowerCase().replace(/\s+/g,'');
 
-    function normalizeName(str) {
-      return (str || '').trim().toLowerCase().replace(/\s+/g, '');
+function toast(m,err){
+  const t=$('toast');t.textContent=m;
+  t.style.background=err?'#8B2626':'#2F4F3E';
+  t.classList.remove('hidden');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.add('hidden'),3200);
+}
+function setBadge(cls,txt){
+  const b=$('syncBadge');b.className='badge '+cls;b.textContent=txt;
+}
+async function getCloud(id){
+  const r=await fetch(`https://ntfy.sh/${encodeURIComponent(PFX+id)}/json?poll=1&since=all`,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const txt=await r.text();if(!txt.trim())return null;
+  const lines=txt.trim().split('\n');
+  for(let i=lines.length-1;i>=0;i--){
+    try{const e=JSON.parse(lines[i]);if(e.event==='message'&&e.message){const d=JSON.parse(e.message);if(d&&d.roomId===id)return d;}}catch(x){}
+  }
+  return null;
+}
+async function putCloud(obj){
+  obj.updatedAt=Date.now();
+  const r=await fetch(`https://ntfy.sh/${encodeURIComponent(PFX+obj.roomId)}`,{method:'POST',body:JSON.stringify(obj)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  localStorage.setItem('xc_'+obj.roomId,JSON.stringify(obj));
+  return obj;
+}
+async function mutate(fn){
+  if(busy)return false;busy=true;
+  try{
+    const cur=(await getCloud(rid))||st;
+    const nxt=JSON.parse(JSON.stringify(cur));
+    if(fn(nxt)===false){busy=false;return false;}
+    await putCloud(nxt);st=nxt;
+    setBadge('ok','同步中 '+new Date().toTimeString().slice(0,5));
+    render();return true;
+  }catch(e){setBadge('err','重試中');toast('連線不穩請重試：'+e.message,1);return false;}
+  finally{busy=false;}
+}
+function swTab(t){
+  const j=t==='join';
+  $('fJoin').classList.toggle('hidden',!j);$('fCreate').classList.toggle('hidden',j);
+  $('tJoin').className='btn-tab'+(j?' active':'');$('tCreate').className='btn-tab'+(!j?' active':'');
+}
+function allocNums(pl){
+  const u=new Set();Object.values(pl||{}).forEach(p=>{u.add(p.g);u.add(p.b);});
+  const a=[];for(let i=1;i<=14;i++)if(!u.has(i))a.push(i);
+  if(a.length<2)return null;
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return{g:a[0],b:a[1]};
+}
+async function createRoom(){
+  const raw=$('inHost').value.trim();if(!raw)return toast('請輸入主持人名字！',1);
+  const btn=$('bCreate');btn.disabled=true;btn.textContent='⏳ 建立中...';
+  try{
+    const id='xmas1226-'+Math.random().toString(36).slice(2,6);
+    const n=norm(raw),nums=allocNums({});
+    const init={roomId:id,host:n,phase:'prep',
+      players:{[n]:{name:raw,norm:n,g:nums.g,b:nums.b,gp:'',bp:'',pts:100,won:[]}},
+      auc:{cur:null,hi:0,bidder:null,done:[],owners:{[nums.g]:{o:n,t:'g'},[nums.b]:{o:n,t:'b'}}}};
+    await putCloud(init);enter(id,n,init);toast('🎉 建房成功！快複製連結貼到 LINE');
+  }catch(e){toast('建房失敗：'+e.message,1);}
+  finally{btn.disabled=false;btn.textContent='✨ 建立雲端房間並取得連結';}
+}
+async function joinRoom(){
+  const id=$('inRoom').value.trim().toLowerCase(),raw=$('inName').value.trim();
+  if(!id||!raw)return toast('請填寫房號與名字！',1);
+  const btn=$('bJoin');btn.disabled=true;btn.textContent='⏳ 連線中...';
+  try{
+    const s=await getCloud(id);if(!s)throw new Error('找不到此房間代碼！');
+    const n=norm(raw);
+    if(s.players[n]){enter(id,n,s);return toast(`👋 歡迎回來，${s.players[n].name}！`);}
+    if(Object.keys(s.players).length>=7)throw new Error('房間已滿 7 人！');
+    if(s.phase!=='prep')throw new Error('拍賣已開始，無法新增玩家！');
+    const nums=allocNums(s.players);if(!nums)throw new Error('號碼已全數發完！');
+    s.players[n]={name:raw,norm:n,g:nums.g,b:nums.b,gp:'',bp:'',pts:100,won:[]};
+    s.auc.owners[nums.g]={o:n,t:'g'};s.auc.owners[nums.b]={o:n,t:'b'};
+    await putCloud(s);enter(id,n,s);toast('🎁 報到成功！已抽出專屬號碼');
+  }catch(e){toast(e.message,1);}
+  finally{btn.disabled=false;btn.textContent='✨ 進入房間並抽籤 / 登入';}
+}
+function enter(id,n,s){
+  rid=id;meNorm=n;st=s;isHost=s.host===n;
+  localStorage.setItem('xl_r',id);localStorage.setItem('xl_n',n);
+  const u=new URL(location.href);u.searchParams.set('room',id);history.replaceState({},'',u);
+  $('vLogin').classList.add('hidden');$('vRoom').classList.remove('hidden');
+  setBadge('ok','同步中 '+new Date().toTimeString().slice(0,5));render();
+  clearInterval(tmr);tmr=setInterval(()=>poll(false),3000);
+}
+async function poll(manual){
+  if(!rid||busy)return;
+  if(manual)toast('🔄 同步中...');
+  try{
+    const l=await getCloud(rid);
+    if(l){
+      if(!l.players[meNorm]){toast('帳號已被主持人移除',1);return logout();}
+      if(!st||l.updatedAt!==st.updatedAt){st=l;render();}
+      setBadge('ok','同步中 '+new Date().toTimeString().slice(0,5));
     }
+  }catch(e){setBadge('err','重連中');}
+}
+function logout(){
+  clearInterval(tmr);rid='';meNorm='';st=null;localStorage.removeItem('xl_n');
+  $('vRoom').classList.add('hidden');$('vLogin').classList.remove('hidden');setBadge('','尚未連線');
+}
+function copyLink(){
+  const u=new URL(location.href);u.searchParams.set('room',rid);
+  navigator.clipboard?.writeText(u.toString()).then(()=>toast('📋 已複製邀請連結！')).catch(()=>prompt('請複製連結：',u.toString()));
+}
+async function savePitch(){
+  const gp=$('txtG').value.trim(),bp=$('txtB').value.trim();
+  const ok=await mutate(s=>{s.players[meNorm].gp=gp;s.players[meNorm].bp=bp;});
+  if(ok)toast('✅ 介紹詞已儲存並同步！');
+}
+async function delPlayer(tn,dn){
+  if(!confirm(`確定刪除「${dn}」並回收號碼嗎？`))return;
+  const ok=await mutate(s=>{
+    const t=s.players[tn];if(!t)return false;
+    delete s.auc.owners[t.g];delete s.auc.owners[t.b];delete s.players[tn];
+  });
+  if(ok)toast(`🗑️ 已刪除「${dn}」並回收號碼`);
+}
+async function startAuction(){
+  if(Object.keys(st.players).length<2)return toast('至少需 2 人報到才能開拍！',1);
+  if(!confirm('確定鎖定名單並啟動 14 輪拍賣嗎？'))return;
+  await mutate(s=>{s.phase='auction';s.auc.cur=null;});
+}
+const remLots=s=>{const d=new Set(s.auc.done.map(x=>x.lot));return Object.keys(s.auc.owners).map(Number).filter(n=>!d.has(n));};
+async function drawLot(){
+  await mutate(s=>{
+    const r=remLots(s);if(!r.length){s.phase='reveal';return;}
+    s.auc.cur=r[Math.floor(Math.random()*r.length)];s.auc.hi=0;s.auc.bidder=null;
+  });
+}
+function addBid(d){const b=parseInt($('inBid').value,10)||(st?.auc?.hi||0);$('inBid').value=b+d;}
+async function bid(){
+  const v=parseInt($('inBid').value,10),me=st.players[meNorm];
+  const max=me.won.length===0?Math.min(90,me.pts-1):me.pts;
+  if(!v||v<=st.auc.hi)return toast(`出價需高於 ${st.auc.hi} 點！`,1);
+  if(v>max)return toast(`超過最高可出價上限（${max} 點）！`,1);
+  const ok=await mutate(s=>{
+    if(!s.auc.cur||v<=s.auc.hi)return false;
+    s.auc.hi=v;s.auc.bidder=meNorm;
+  });
+  if(ok){$('inBid').value='';toast(`🙋‍♂️ 出價 ${v} 點成功！`);}
+}
+async function hammer(){
+  const {cur,bidder,hi}=st.auc;
+  if(!cur||!bidder||hi<=0)return toast('尚無人出價，無法結標！',1);
+  await mutate(s=>{
+    const w=s.players[bidder];w.pts-=hi;w.won.push({lot:cur,p:hi});
+    s.auc.done.push({lot:cur,w:bidder,p:hi});s.auc.cur=null;s.auc.hi=0;s.auc.bidder=null;
+    if(!remLots(s).length)s.phase='reveal';
+  });
+  toast(`🔨 #${cur} 號已結標！`);
+}
+async function rescueSwap(hn,hlot,clot){
+  await mutate(s=>{
+    const h=s.players[hn],i=h.won.findIndex(x=>x.lot===hlot);if(i<0)return false;
+    h.won[i].lot=clot;
+    const ci=s.auc.done.findIndex(x=>x.lot===hlot);if(ci>=0)s.auc.done[ci].lot=clot;
+    s.auc.cur=hlot;s.auc.hi=0;s.auc.bidder=null;
+  });
+  toast('✨ 已完成換標救援！');
+}
+async function resetRoom(){
+  if(!confirm('確定清空競標紀錄回到抽籤階段？'))return;
+  await mutate(s=>{s.phase='prep';Object.values(s.players).forEach(p=>{p.pts=100;p.won=[];});s.auc.cur=null;s.auc.done=[];});
+}
+function render(){
+  const me=st?.players?.[meNorm];if(!me)return;
+  $('dName').textContent=me.name;$('dHost').classList.toggle('hidden',!isHost);$('dRoom').textContent=rid;
+  $('sPrep').classList.toggle('hidden',st.phase!=='prep');
+  $('sAuc').classList.toggle('hidden',st.phase!=='auction');
+  $('sRev').classList.toggle('hidden',st.phase!=='reveal');
 
-    function showToast(msg, isError = false) {
-      const box = document.getElementById('toastBox');
-      const inner = document.getElementById('toastInner');
-      inner.textContent = msg;
-      inner.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 ${
-        isError ? 'bg-[#8B2626] text-white' : 'bg-[#2F4F3E] text-white'
-      }`;
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+  if(st.phase==='prep'){
+    $('myG').textContent='#'+me.g;$('myB').textContent='#'+me.b;
+    $('lblG').textContent='#'+me.g+' 號';$('lblB').textContent='#'+me.b+' 號';
+    if(document.activeElement!==$('txtG')&&!$('txtG').value)$('txtG').value=me.gp||'';
+    if(document.activeElement!==$('txtB')&&!$('txtB').value)$('txtB').value=me.bp||'';
+    const ps=Object.values(st.players);$('pCount').textContent=`${ps.length} / 7 人`;
+    $('pList').innerHTML=ps.map(p=>`<div class="item-row"><div><b>${p.name}</b> ${p.norm===st.host?'<span class="sub" style="color:#8B2626">(主持)</span>':''}</div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&p.norm!==meNorm?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','${p.name}')">刪除</button>`:''}</div></div>`).join('');
+    $('hostPrep').classList.toggle('hidden',!isHost);
+    if(isHost){
+      const all=[];ps.forEach(p=>{all.push({n:p.g,t:p.gp});all.push({n:p.b,t:p.bp});});all.sort((a,b)=>a.n-b.n);
+      $('hPitchList').innerHTML=all.map(x=>`<div style="background:#FAF6F0;padding:8px;border-radius:8px;margin-bottom:6px;font-size:12px"><b style="color:#8B2626">#${x.n} 號介紹詞</b><div>${x.t||'（尚未填寫）'}</div></div>`).join('');
     }
-
-    function updateSyncBadge(status, text) {
-      const badge = document.getElementById('syncBadge');
-      if (status === 'ok') {
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-[#E7F2EC] text-[#2F4F3E] flex items-center gap-1.5 font-medium';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse-soft"></span><span>${text}</span>`;
-      } else if (status === 'err') {
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-[#FCE8E8] text-[#8B2626] flex items-center gap-1.5 font-medium';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600"></span><span>${text}</span>`;
-      } else {
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-[#EFE9E0] text-[#8C7A6B] flex items-center gap-1.5 font-medium';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-stone-400"></span><span>${text}</span>`;
+  }
+  if(st.phase==='auction'){
+    const tot=Object.keys(st.auc.owners).length,cur=st.auc.cur;
+    $('myPts').textContent=me.pts;
+    const mx=me.won.length===0?Math.min(90,me.pts-1):me.pts;
+    $('myMax').textContent=me.won.length>=2?'已買滿 2 份':`單次最高可出：${Math.max(0,mx)} 點`;
+    $('myWon').innerHTML=me.won.length?me.won.map(g=>`<span class="tag tag-r">#${g.lot} (${g.p}點)</span>`).join(' '):'<span class="badge">尚未得標</span>';
+    $('rBadge').textContent=`第 ${Math.min(st.auc.done.length+1,tot)} / ${tot} 輪`;
+    if(!cur){
+      $('aStatus').textContent='等待抽籤';$('curLot').textContent='準備抽下一份';
+      $('curPitch').classList.add('hidden');$('bidBox').classList.add('hidden');
+    }else{
+      $('aStatus').textContent='🔥 競標中';$('curLot').textContent=`#${cur} 號禮物`;
+      const oi=st.auc.owners[cur],op=st.players[oi.o];
+      $('curPitch').textContent=(oi.t==='g'?op.gp:op.bp)||'（未填寫文字，由主持人現場描述外觀）';
+      $('curPitch').classList.remove('hidden');$('bidBox').classList.remove('hidden');
+      const mine=cur===me.g||cur===me.b,full=me.won.length>=2;
+      $('wSelf').classList.toggle('hidden',!mine);$('wFull').classList.toggle('hidden',mine||!full);
+      $('bidForm').classList.toggle('hidden',mine||full);
+      const hb=st.auc.bidder?st.players[st.auc.bidder]?.name:null;
+      $('hiBid').textContent=hb?`${hb} 出價 ${st.auc.hi} 點`:'尚無人出價 (0 點)';
+    }
+    $('hostAuc').classList.toggle('hidden',!isHost);
+    if(isHost){
+      $('bNext').classList.toggle('hidden',!!cur);$('bHammer').classList.toggle('hidden',!cur);
+      const rb=$('rescueBox');
+      if(cur&&Object.values(st.players).filter(p=>p.won.length<2&&p.g!==cur&&p.b!==cur).length===0){
+        rb.classList.remove('hidden');
+        const stuck=new Set(Object.values(st.players).filter(p=>p.won.length<2).map(p=>p.norm)),btns=[];
+        Object.values(st.players).forEach(h=>{if(h.won.length===2)h.won.forEach(w=>{
+          if(h.g!==cur&&h.b!==cur&&!stuck.has(st.auc.owners[w.lot].o))
+            btns.push(`<button class="btn-soft" style="margin-bottom:4px;text-align:left" onclick="rescueSwap('${h.norm}',${w.lot},${cur})">🔄 將「${h.name}」的 #${w.lot} 號與 #${cur} 號互換</button>`);
+        });});
+        $('rescueBtns').innerHTML=btns.join('')||'<div class="sub">請主持人手動協調最後交換</div>';
+      }else rb.classList.add('hidden');
+    }
+    $('histList').innerHTML=st.auc.done.length?st.auc.done.slice().reverse().map(x=>`<div class="item-row"><b>#${x.lot} 號</b><span>以 <b style="color:#8B2626">${x.p} 點</b> 成交</span></div>`).join(''):'尚無結標紀錄';
+  }
+  if(st.phase==='reveal'){
+    const ps=Object.values(st.players),ow=st.auc.owners,dg=[],db=[];
+    $('revList').innerHTML=ps.map(p=>{
+      const [g1,g2]=p.won,t1=g1?ow[g1.lot]?.t:null,t2=g2?ow[g2.lot]?.t:null;
+      if(t1==='g'&&t2==='g')dg.push(p);if(t1==='b'&&t2==='b')db.push(p);
+      const tg=(g,t)=>g?`<span class="tag ${t==='g'?'tag-r':'tag-b'}">#${g.lot} ${t==='g'?'精選好禮':'趣味小物'} (${st.players[ow[g.lot]?.o]?.name||'?'})</span>`:'';
+      return`<div style="background:#F9F6F0;padding:10px;border-radius:10px;margin-bottom:6px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><b>${p.name}</b><span class="sub">剩餘 ${p.pts} 點</span></div><div>${tg(g1,t1)} ${tg(g2,t2)}</div></div>`;
+    }).join('');
+    if(!dg.length||!db.length)$('swapList').innerHTML='<div class="warn" style="background:#E7F2EC;color:#2F4F3E">🎉 全員自然平衡，無需額外交換！</div>';
+    else{
+      let h='';for(let i=0;i<Math.min(dg.length,db.length);i++){
+        const gh=dg[i],bh=db[i];
+        const gg=gh.won.find(x=>ow[x.lot].o!==bh.norm)||gh.won[0];
+        const bg=bh.won.find(x=>ow[x.lot].o!==gh.norm)||bh.won[0];
+        h+=`<div style="background:#FDF6F6;border:1px solid #F2D5D5;padding:10px;border-radius:10px;margin-bottom:6px;font-size:12px"><b style="color:#8B2626">第 ${i+1} 組平衡交換：</b><div>請 <b>${bh.name}</b>（雙小物）與 <b>${gh.name}</b>（雙好禮）盲選交換：<b>#${gg.lot} 號 ⇄ #${bg.lot} 號</b></div></div>`;
       }
+      $('swapList').innerHTML=h;
     }
-
-    async function fetchCloudState(roomId) {
-      const topic = TOPIC_PREFIX + roomId;
-      const url = `https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=all`;
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: { 'Accept': 'application/x-ndjson' },
-        cache: 'no-store'
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      if (!text.trim()) return null;
-      const lines = text.trim().split('\n');
-      for (let i = lines.length - 1; i >= 0; i--) {
-        try {
-          const evt = JSON.parse(lines[i]);
-          if (evt.event === 'message' && evt.message) {
-            const parsed = JSON.parse(evt.message);
-            if (parsed && parsed.roomId === roomId) {
-              return parsed;
-            }
-          }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function pushCloudState(stateObj) {
-      const topic = TOPIC_PREFIX + stateObj.roomId;
-      stateObj.updatedAt = Date.now();
-      const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-        method: 'POST',
-        body: JSON.stringify(stateObj)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      localStorage.setItem(`xmas_cache_${stateObj.roomId}`, JSON.stringify(stateObj));
-      return stateObj;
-    }
-
-    async function mutateRoomState(mutatorFn) {
-      if (isSyncing) return;
-      isSyncing = true;
-      try {
-        const latest = (await fetchCloudState(currentRoomId)) || roomState;
-        const next = JSON.parse(JSON.stringify(latest));
-        const ok = mutatorFn(next);
-        if (ok === false) {
-          isSyncing = false;
-          return false;
-        }
-        await pushCloudState(next);
-        roomState = next;
-        const nowStr = new Date().toTimeString().slice(0, 5);
-        updateSyncBadge('ok', `雲端同步中 · ${nowStr}`);
-        renderRoom();
-        return true;
-      } catch (err) {
-        console.error(err);
-        updateSyncBadge('err', '同步重試中');
-        showToast('網路不穩，請再試一次：' + err.message, true);
-        return false;
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    // ==================== LOGIN & SESSION FLOW ====================
-    function switchLoginTab(tab) {
-      const isJoin = tab === 'join';
-      document.getElementById('formJoin').classList.toggle('hidden', !isJoin);
-      document.getElementById('formCreate').classList.toggle('hidden', isJoin);
-      document.getElementById('tabJoin').className = isJoin
-        ? 'py-2.5 px-3 rounded-xl text-sm font-bold border transition bg-[#8B2626] text-white border-[#8B2626]'
-        : 'py-2.5 px-3 rounded-xl text-sm font-bold border transition bg-[#F9F6F0] text-[#6E5A4F] border-[#E6DDD2]';
-      document.getElementById('tabCreate').className = !isJoin
-        ? 'py-2.5 px-3 rounded-xl text-sm font-bold border transition bg-[#8B2626] text-white border-[#8B2626]'
-        : 'py-2.5 px-3 rounded-xl text-sm font-bold border transition bg-[#F9F6F0] text-[#6E5A4F] border-[#E6DDD2]';
-    }
-
-    function generateRoomId() {
-      const rand = Math.random().toString(36).substring(2, 6);
-      return `xmas1226-${rand}`;
-    }
-
-    function allocateTwoNumbers(existingPlayers) {
-      const used = new Set();
-      Object.values(existingPlayers || {}).forEach(p => {
-        if (p.goodNum) used.add(p.goodNum);
-        if (p.badNum) used.add(p.badNum);
-      });
-      const available = [];
-      for (let i = 1; i <= 14; i++) {
-        if (!used.has(i)) available.push(i);
-      }
-      if (available.length < 2) return null;
-      for (let i = available.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [available[i], available[j]] = [available[j], available[i]];
-      }
-      return { goodNum: available[0], badNum: available[1] };
-    }
-
-    async function handleCreateRoom() {
-      const rawName = document.getElementById('inputHostName').value.trim();
-      if (!rawName) return showToast('請先輸入主持人名字！', true);
-
-      const btn = document.getElementById('btnCreateRoom');
-      btn.disabled = true;
-      btn.textContent = '⏳ 正在建立雲端房間...';
-
-      try {
-        const newRoomId = generateRoomId();
-        const norm = normalizeName(rawName);
-        const nums = allocateTwoNumbers({});
-        const initialState = {
-          roomId: newRoomId,
-          hostNorm: norm,
-          phase: 'prep',
-          players: {
-            [norm]: {
-              displayName: rawName,
-              normName: norm,
-              goodNum: nums.goodNum,
-              badNum: nums.badNum,
-              goodPitch: '',
-              badPitch: '',
-              points: 100,
-              wonGifts: []
-            }
-          },
-          auction: {
-            round: 0,
-            currentLot: null,
-            highestBid: 0,
-            highestBidder: null,
-            completedLots: [],
-            giftOwners: {
-              [nums.goodNum]: { ownerNorm: norm, type: 'good' },
-              [nums.badNum]: { ownerNorm: norm, type: 'bad' }
-            }
-          },
-          updatedAt: Date.now()
-        };
-
-        await pushCloudState(initialState);
-        enterSession(newRoomId, norm, initialState);
-        showToast('🎉 雲端房間建立成功！快複製連結貼到 LINE 群組吧');
-      } catch (err) {
-        showToast('建立房間失敗，請檢查網路後重試：' + err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ 建立雲端房間並取得邀請連結';
-      }
-    }
-
-    async function handleJoinRoom() {
-      const roomInput = document.getElementById('inputRoomId').value.trim().toLowerCase();
-      const rawName = document.getElementById('inputPlayerName').value.trim();
-      if (!roomInput) return showToast('請輸入房間代碼！', true);
-      if (!rawName) return showToast('請輸入你的名字！', true);
-
-      const btn = document.getElementById('btnJoinRoom');
-      btn.disabled = true;
-      btn.textContent = '⏳ 正在連線並核對身分...';
-
-      try {
-        const state = await fetchCloudState(roomInput);
-        if (!state) {
-          throw new Error('找不到此房間代碼，請確認是否貼上完整連結！');
-        }
-        const norm = normalizeName(rawName);
-
-        if (state.players && state.players[norm]) {
-          enterSession(roomInput, norm, state);
-          showToast(`👋 歡迎回來，${state.players[norm].displayName}！已恢復你的專屬進度`);
-          return;
-        }
-
-        if (Object.keys(state.players || {}).length >= 7) {
-          throw new Error('此房間已滿 7 人！若誤植請聯繫主持人刪除重複帳號。');
-        }
-        if (state.phase !== 'prep') {
-          throw new Error('拍賣已經開始，無法新增未登記的新玩家！');
-        }
-
-        const nums = allocateTwoNumbers(state.players);
-        if (!nums) throw new Error('1～14 號已全數分配完畢！');
-
-        state.players[norm] = {
-          displayName: rawName,
-          normName: norm,
-          goodNum: nums.goodNum,
-          badNum: nums.badNum,
-          goodPitch: '',
-          badPitch: '',
-          points: 100,
-          wonGifts: []
-        };
-        state.auction.giftOwners[nums.goodNum] = { ownerNorm: norm, type: 'good' };
-        state.auction.giftOwners[nums.badNum] = { ownerNorm: norm, type: 'bad' };
-
-        await pushCloudState(state);
-        enterSession(roomInput, norm, state);
-        showToast(`🎁 報到成功！已為你抽出專屬禮物編號`);
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ 進入房間並抽籤 / 登入';
-      }
-    }
-
-    function enterSession(roomId, normName, initialState) {
-      currentRoomId = roomId;
-      myNormalizedName = normName;
-      roomState = initialState;
-      isHostUser = (initialState.hostNorm === normName);
-
-      localStorage.setItem('xmas_last_room', roomId);
-      localStorage.setItem('xmas_last_name', normName);
-
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', roomId);
-      window.history.replaceState({}, '', url);
-
-      document.getElementById('viewLogin').classList.add('hidden');
-      document.getElementById('viewRoom').classList.remove('hidden');
-
-      const nowStr = new Date().toTimeString().slice(0, 5);
-      updateSyncBadge('ok', `雲端同步中 · ${nowStr}`);
-      renderRoom();
-
-      clearInterval(pollTimer);
-      pollTimer = setInterval(pollCloudUpdates, 3000);
-    }
-
-    async function pollCloudUpdates() {
-      if (!currentRoomId || isSyncing) return;
-      try {
-        const latest = await fetchCloudState(currentRoomId);
-        if (latest) {
-          if (!latest.players[myNormalizedName]) {
-            clearInterval(pollTimer);
-            showToast('你的測試帳號已被主持人移除，請重新登入', true);
-            logoutSession();
-            return;
-          }
-          if (!roomState || latest.updatedAt !== roomState.updatedAt) {
-            roomState = latest;
-            renderRoom();
-          }
-          const nowStr = new Date().toTimeString().slice(0, 5);
-          updateSyncBadge('ok', `雲端同步中 · ${nowStr}`);
-        }
-      } catch (e) {
-        updateSyncBadge('err', '背景重連中...');
-      }
-    }
-
-    async function manualRefresh() {
-      showToast('🔄 正在向雲端同步最新狀態...');
-      await pollCloudUpdates();
-    }
-
-    function logoutSession() {
-      clearInterval(pollTimer);
-      currentRoomId = '';
-      myNormalizedName = '';
-      roomState = null;
-      localStorage.removeItem('xmas_last_name');
-      document.getElementById('viewRoom').classList.add('hidden');
-      document.getElementById('viewLogin').classList.remove('hidden');
-      updateSyncBadge('idle', '尚未連線房間');
-    }
-
-    function copyInviteLink() {
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', currentRoomId);
-      const shareUrl = url.toString();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast('📋 已複製專屬邀請連結！可直接貼到 LINE 群組');
-        }).catch(() => fallbackCopy(shareUrl));
-      } else {
-        fallbackCopy(shareUrl);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('📋 已複製專屬邀請連結！');
-    }
-
-    // ==================== STAGE 1 ACTIONS ====================
-    async function saveMyPitches() {
-      const goodPitch = document.getElementById('inputGoodPitch').value.trim();
-      const badPitch = document.getElementById('inputBadPitch').value.trim();
-      const btn = document.getElementById('btnSavePitch');
-      btn.disabled = true;
-      btn.textContent = '⏳ 儲存中...';
-
-      const ok = await mutateRoomState(state => {
-        if (!state.players[myNormalizedName]) return false;
-        state.players[myNormalizedName].goodPitch = goodPitch;
-        state.players[myNormalizedName].badPitch = badPitch;
-        return true;
-      });
-
-      btn.disabled = false;
-      btn.textContent = '💾 儲存 / 更新我的介紹詞';
-      if (ok) showToast('✅ 介紹詞已安全儲存並同步給主持人！');
-    }
-
-    async function deleteDuplicatePlayer(targetNorm, displayName) {
-      if (!isHostUser) return;
-      if (!confirm(`確定要刪除「${displayName}」嗎？\n刪除後系統會自動回收他佔用的 2 個號碼並釋出名額。`)) return;
-
-      const ok = await mutateRoomState(state => {
-        const target = state.players[targetNorm];
-        if (!target) return false;
-        delete state.auction.giftOwners[target.goodNum];
-        delete state.auction.giftOwners[target.badNum];
-        delete state.players[targetNorm];
-        return true;
-      });
-
-      if (ok) showToast(`🗑️ 已刪除「${displayName}」並靜默回收號碼`);
-    }
-
-    async function startAuctionPhase() {
-      if (!isHostUser) return;
-      const count = Object.keys(roomState.players || {}).length;
-      if (count < 2) return showToast('至少需要 2 位玩家報到才能開始拍賣！', true);
-      if (!confirm(`目前共有 ${count} 位玩家報到，確定要正式啟動拍賣嗎？\n啟動後將鎖定所有人的抽籤號碼與稿件。`)) return;
-
-      await mutateRoomState(state => {
-        state.phase = 'auction';
-        state.auction.round = 0;
-        state.auction.currentLot = null;
-        return true;
-      });
-    }
-
-    // ==================== STAGE 2: AUCTION LOGIC ====================
-    function getRemainingLots(state) {
-      const allNums = Object.keys(state.auction.giftOwners).map(Number);
-      const doneNums = new Set((state.auction.completedLots || []).map(x => x.lotNum));
-      return allNums.filter(n => !doneNums.has(n));
-    }
-
-    async function drawNextGift() {
-      if (!isHostUser) return;
-      await mutateRoomState(state => {
-        const remaining = getRemainingLots(state);
-        if (remaining.length === 0) {
-          state.phase = 'reveal';
-          return true;
-        }
-        const randIdx = Math.floor(Math.random() * remaining.length);
-        const picked = remaining[randIdx];
-        state.auction.round = (state.auction.completedLots || []).length + 1;
-        state.auction.currentLot = picked;
-        state.auction.highestBid = 0;
-        state.auction.highestBidder = null;
-        return true;
-      });
-    }
-
-    function quickAddBid(delta) {
-      const cur = roomState?.auction?.highestBid || 0;
-      const input = document.getElementById('inputBidAmount');
-      const base = parseInt(input.value, 10) || cur;
-      input.value = base + delta;
-    }
-
-    async function submitBid() {
-      const val = parseInt(document.getElementById('inputBidAmount').value, 10);
-      if (!val || val <= 0) return showToast('請輸入有效的出價點數！', true);
-
-      const me = roomState.players[myNormalizedName];
-      const curHigh = roomState.auction.highestBid || 0;
-      const maxAllowed = me.wonGifts.length === 0 ? Math.min(90, me.points - 1) : me.points;
-
-      if (val <= curHigh) return showToast(`出價必須高於目前最高價（${curHigh} 點）！`, true);
-      if (val > maxAllowed) return showToast(`超過你的單次最高可出價上限（${maxAllowed} 點）！`, true);
-
-      const ok = await mutateRoomState(state => {
-        if (!state.auction.currentLot) return false;
-        if (val <= state.auction.highestBid) {
-          showToast('剛剛有人搶先出更高價了！', true);
-          return false;
-        }
-        state.auction.highestBid = val;
-        state.auction.highestBidder = myNormalizedName;
-        return true;
-      });
-
-      if (ok) {
-        document.getElementById('inputBidAmount').value = '';
-        showToast(`🙋‍♂️ 出價 ${val} 點成功！`);
-      }
-    }
-
-    async function hammerDownLot() {
-      if (!isHostUser) return;
-      const lot = roomState.auction.currentLot;
-      const bidderNorm = roomState.auction.highestBidder;
-      const price = roomState.auction.highestBid;
-
-      if (!lot) return;
-      if (!bidderNorm || price <= 0) {
-        return showToast('目前尚無人出價，請至少有一位玩家出價後再敲槌！', true);
-      }
-
-      await mutateRoomState(state => {
-        const winner = state.players[bidderNorm];
-        winner.points -= price;
-        winner.wonGifts.push({ lotNum: lot, price });
-        state.auction.completedLots.push({ lotNum: lot, winnerNorm: bidderNorm, price });
-        state.auction.currentLot = null;
-        state.auction.highestBid = 0;
-        state.auction.highestBidder = null;
-
-        if (getRemainingLots(state).length === 0) {
-          state.phase = 'reveal';
-        }
-        return true;
-      });
-      showToast(`🔨 #${lot} 號禮物已順利結標！`);
-    }
-
-    async function executeRescueSwap(helperNorm, helperWonLot, currentLot) {
-      if (!isHostUser) return;
-      await mutateRoomState(state => {
-        const helper = state.players[helperNorm];
-        const idx = helper.wonGifts.findIndex(g => g.lotNum === helperWonLot);
-        if (idx === -1) return false;
-
-        helper.wonGifts[idx].lotNum = currentLot;
-        const compIdx = state.auction.completedLots.findIndex(c => c.lotNum === helperWonLot);
-        if (compIdx !== -1) {
-          state.auction.completedLots[compIdx].lotNum = currentLot;
-        }
-        state.auction.currentLot = helperWonLot;
-        state.auction.highestBid = 0;
-        state.auction.highestBidder = null;
-        return true;
-      });
-      showToast('✨ 已完成一鍵換標救援，可繼續競標！');
-    }
-
-    async function resetEntireRoom() {
-      if (!isHostUser) return;
-      if (!confirm('確定要清空所有競標紀錄並回到抽籤階段嗎？')) return;
-      await mutateRoomState(state => {
-        state.phase = 'prep';
-        Object.values(state.players).forEach(p => {
-          p.points = 100;
-          p.wonGifts = [];
-        });
-        state.auction.round = 0;
-        state.auction.currentLot = null;
-        state.auction.highestBid = 0;
-        state.auction.highestBidder = null;
-        state.auction.completedLots = [];
-        return true;
-      });
-    }
-
-    // ==================== RENDER ENGINE ====================
-    function renderRoom() {
-      if (!roomState || !roomState.players[myNormalizedName]) return;
-      const me = roomState.players[myNormalizedName];
-
-      document.getElementById('displayMyName').textContent = me.displayName;
-      document.getElementById('displayHostTag').classList.toggle('hidden', !isHostUser);
-      document.getElementById('displayRoomCode').textContent = currentRoomId;
-
-      document.getElementById('stagePrep').classList.toggle('hidden', roomState.phase !== 'prep');
-      document.getElementById('stageAuction').classList.toggle('hidden', roomState.phase !== 'auction');
-      document.getElementById('stageReveal').classList.toggle('hidden', roomState.phase !== 'reveal');
-
-      if (roomState.phase === 'prep') renderPrepStage(me);
-      if (roomState.phase === 'auction') renderAuctionStage(me);
-      if (roomState.phase === 'reveal') renderRevealStage();
-    }
-
-    function renderPrepStage(me) {
-      document.getElementById('myGoodNum').textContent = `#${me.goodNum}`;
-      document.getElementById('myBadNum').textContent = `#${me.badNum}`;
-      document.getElementById('labelGoodNum').textContent = `#${me.goodNum} 號（精選好禮）`;
-      document.getElementById('labelBadNum').textContent = `#${me.badNum} 號（趣味小物）`;
-
-      const goodEl = document.getElementById('inputGoodPitch');
-      const badEl = document.getElementById('inputBadPitch');
-      if (document.activeElement !== goodEl && goodEl.value === '') goodEl.value = me.goodPitch || '';
-      if (document.activeElement !== badEl && badEl.value === '') badEl.value = me.badPitch || '';
-
-      const players = Object.values(roomState.players || {});
-      document.getElementById('playerCountBadge').textContent = `${players.length} / 7 人`;
-      const listEl = document.getElementById('playerListContainer');
-      listEl.innerHTML = players.map(p => {
-        const hasBoth = (p.goodPitch && p.goodPitch.trim()) && (p.badPitch && p.badPitch.trim());
-        const statusHtml = hasBoth
-          ? `<span class="text-[11px] px-2 py-0.5 rounded-full badge-green font-bold">✅ 已交稿</span>`
-          : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">✍️ 撰寫中</span>`;
-        const delBtn = (isHostUser && p.normName !== myNormalizedName)
-          ? `<button onclick="deleteDuplicatePlayer('${p.normName}', '${p.displayName.replace(/'/g, "\\'")}')" class="ml-2 px-2 py-0.5 rounded bg-[#FCE8E8] text-[#8B2626] text-[11px] font-bold">刪除</button>`
-          : '';
-        return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F9F6F0] border border-[#EBE2D5]">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-[#4A382E]">${p.displayName}</span>
-              ${p.normName === roomState.hostNorm ? '<span class="text-[10px] text-[#8B2626] font-bold">(主持人)</span>' : ''}
-            </div>
-            <div class="flex items-center">${statusHtml}${delBtn}</div>
-          </div>
-        `;
-      }).join('');
-
-      const hostPanel = document.getElementById('hostPrepPanel');
-      hostPanel.classList.toggle('hidden', !isHostUser);
-      if (isHostUser) {
-        const allPitches = [];
-        players.forEach(p => {
-          allPitches.push({ num: p.goodNum, text: p.goodPitch });
-          allPitches.push({ num: p.badNum, text: p.badPitch });
-        });
-        allPitches.sort((a, b) => a.num - b.num);
-        document.getElementById('hostPitchList').innerHTML = allPitches.map(item => `
-          <div class="p-3 rounded-xl bg-[#FAF6F0] border border-[#E6DDD2]">
-            <div class="font-bold text-xs text-[#8B2626] mb-1">#${item.num} 號禮物介紹詞</div>
-            <div class="text-xs text-[#4A382E] leading-relaxed">${item.text ? item.text : '<span class="text-stone-400 italic">（尚未填寫介紹詞）</span>'}</div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderAuctionStage(me) {
-      const totalLots = Object.keys(roomState.auction.giftOwners || {}).length;
-      const doneCount = (roomState.auction.completedLots || []).length;
-      const curLot = roomState.auction.currentLot;
-
-      document.getElementById('myPoints').textContent = me.points;
-      const maxSingle = me.wonGifts.length === 0 ? Math.min(90, me.points - 1) : me.points;
-      document.getElementById('myMaxBidHint').textContent = me.wonGifts.length >= 2
-        ? '已買滿 2 份禮物'
-        : `單次最高可出價：${Math.max(0, maxSingle)} 點`;
-
-      const wonEl = document.getElementById('myWonGifts');
-      wonEl.innerHTML = me.wonGifts.length
-        ? me.wonGifts.map(g => `<span class="px-2.5 py-1 rounded-lg bg-[#8B2626] text-white text-xs font-bold">#${g.lotNum} 號 (${g.price}點)</span>`).join('')
-        : `<span class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-xs text-[#8C7A6B]">尚未得標</span>`;
-
-      document.getElementById('roundBadge').textContent = `第 ${Math.min(doneCount + 1, totalLots)} / ${totalLots} 輪`;
-
-      const lotNumEl = document.getElementById('currentLotNumber');
-      const lotPitchEl = document.getElementById('currentLotPitch');
-      const bidControls = document.getElementById('playerBidControls');
-
-      if (!curLot) {
-        document.getElementById('auctionStatusTag').textContent = '等待主持人抽籤';
-        lotNumEl.textContent = '準備抽下一份';
-        lotPitchEl.classList.add('hidden');
-        bidControls.classList.add('hidden');
-      } else {
-        document.getElementById('auctionStatusTag').textContent = '🔥 火熱競標中';
-        lotNumEl.textContent = `#${curLot} 號禮物`;
-
-        const ownerInfo = roomState.auction.giftOwners[curLot];
-        const ownerPlayer = roomState.players[ownerInfo.ownerNorm];
-        const pitchText = ownerInfo.type === 'good' ? ownerPlayer.goodPitch : ownerPlayer.badPitch;
-        lotPitchEl.textContent = pitchText || '（本禮物未填寫文字介紹，請主持人現場自由發揮描述外觀！）';
-        lotPitchEl.classList.remove('hidden');
-
-        bidControls.classList.remove('hidden');
-        const isMine = (curLot === me.goodNum || curLot === me.badNum);
-        const isFull = (me.wonGifts.length >= 2);
-
-        document.getElementById('selfGiftWarning').classList.toggle('hidden', !isMine);
-        document.getElementById('fullQuotaWarning').classList.toggle('hidden', isMine || !isFull);
-        document.getElementById('bidInputArea').classList.toggle('hidden', isMine || isFull);
-
-        const highBid = roomState.auction.highestBid || 0;
-        const highBidder = roomState.auction.highestBidder
-          ? roomState.players[roomState.auction.highestBidder]?.displayName
-          : null;
-        document.getElementById('highestBidDisplay').textContent = highBidder
-          ? `${highBidder} 出價 ${highBid} 點`
-          : '尚無人出價 (0 點)';
-      }
-
-      const hostControls = document.getElementById('hostAuctionControls');
-      hostControls.classList.toggle('hidden', !isHostUser);
-      if (isHostUser) {
-        document.getElementById('btnDrawNext').classList.toggle('hidden', !!curLot);
-        document.getElementById('btnHammerDown').classList.toggle('hidden', !curLot);
-
-        const rescueBox = document.getElementById('conflictRescueBox');
-        if (curLot) {
-          const eligibleBidders = Object.values(roomState.players).filter(p =>
-            p.wonGifts.length < 2 && p.goodNum !== curLot && p.badNum !== curLot
-          );
-          if (eligibleBidders.length === 0) {
-            rescueBox.classList.remove('hidden');
-            const stuckPlayers = Object.values(roomState.players).filter(p => p.wonGifts.length < 2);
-            const stuckNorms = new Set(stuckPlayers.map(p => p.normName));
-            const rescueBtns = [];
-
-            Object.values(roomState.players).forEach(helper => {
-              if (helper.wonGifts.length === 2) {
-                helper.wonGifts.forEach(wg => {
-                  const wgOwner = roomState.auction.giftOwners[wg.lotNum].ownerNorm;
-                  if (helper.goodNum !== curLot && helper.badNum !== curLot && !stuckNorms.has(wgOwner)) {
-                    rescueBtns.push(`
-                      <button onclick="executeRescueSwap('${helper.normName}', ${wg.lotNum}, ${curLot})" class="w-full py-2 px-3 rounded-lg bg-amber-600 text-white text-xs font-bold text-left">
-                        🔄 將「${helper.displayName}」的 #${wg.lotNum} 號與目前 #${curLot} 號互換
-                      </button>
-                    `);
-                  }
-                });
-              }
-            });
-            document.getElementById('rescueOptionsList').innerHTML = rescueBtns.join('') || '<div class="text-xs text-red-700">請主持人手動協調最後兩輪交換。</div>';
-          } else {
-            rescueBox.classList.add('hidden');
-          }
-        } else {
-          rescueBox.classList.add('hidden');
-        }
-      }
-
-      const histEl = document.getElementById('auctionHistoryList');
-      const doneList = roomState.auction.completedLots || [];
-      histEl.innerHTML = doneList.length
-        ? doneList.slice().reverse().map(item => `
-            <div class="flex justify-between py-1 border-b border-[#F2ECE4]">
-              <span class="font-bold text-[#4A382E]">#${item.lotNum} 號禮物</span>
-              <span>以 <strong class="text-[#8B2626]">${item.price} 點</strong> 成交</span>
-            </div>
-          `).join('')
-        : '尚無結標紀錄';
-    }
-
-    function renderRevealStage() {
-      const players = Object.values(roomState.players || {});
-      const owners = roomState.auction.giftOwners || {};
-
-      const doubleGood = [];
-      const doubleBad = [];
-
-      const rosterHtml = players.map(p => {
-        const g1 = p.wonGifts[0];
-        const g2 = p.wonGifts[1];
-        const t1 = g1 ? owners[g1.lotNum]?.type : null;
-        const t2 = g2 ? owners[g2.lotNum]?.type : null;
-
-        if (t1 === 'good' && t2 === 'good') doubleGood.push(p);
-        if (t1 === 'bad' && t2 === 'bad') doubleBad.push(p);
-
-        const renderTag = (g, t) => {
-          if (!g) return '';
-          const sender = players.find(x => x.normName === owners[g.lotNum]?.ownerNorm)?.displayName || '?';
-          return t === 'good'
-            ? `<span class="inline-block px-2 py-1 rounded-lg badge-red text-xs font-bold">#${g.lotNum} 精選好禮 (來自 ${sender})</span>`
-            : `<span class="inline-block px-2 py-1 rounded-lg badge-blue text-xs font-bold">#${g.lotNum} 趣味小物 (來自 ${sender})</span>`;
-        };
-
-        return `
-          <div class="p-3.5 rounded-xl bg-[#F9F6F0] border border-[#E6DDD2] space-y-1.5">
-            <div class="flex justify-between items-center">
-              <span class="font-bold text-sm text-[#4A382E]">${p.displayName}</span>
-              <span class="text-xs text-[#8C7A6B]">剩餘 ${p.points} 點</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${renderTag(g1, t1)}
-              ${renderTag(g2, t2)}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('finalRosterContainer').innerHTML = rosterHtml;
-
-      const swapEl = document.getElementById('swapPairsContainer');
-      if (doubleGood.length === 0 || doubleBad.length === 0) {
-        swapEl.innerHTML = `<div class="p-3.5 rounded-xl bg-[#E7F2EC] text-[#2F4F3E] text-xs font-bold text-center">🎉 太神啦！本場無人抽中「雙好禮」或「雙小物」，全員自然平衡無需額外交換！</div>`;
-      } else {
-        const pairCount = Math.min(doubleGood.length, doubleBad.length);
-        const pairsHtml = [];
-        for (let i = 0; i < pairCount; i++) {
-          const goodHolder = doubleGood[i];
-          const badHolder = doubleBad[i];
-
-          const validGoodGift = goodHolder.wonGifts.find(g => owners[g.lotNum].ownerNorm !== badHolder.normName) || goodHolder.wonGifts[0];
-          const validBadGift = badHolder.wonGifts.find(g => owners[g.lotNum].ownerNorm !== goodHolder.normName) || badHolder.wonGifts[0];
-
-          pairsHtml.push(`
-            <div class="p-3.5 rounded-xl bg-[#FDF6F6] border border-[#F2D5D5] space-y-1.5 text-xs">
-              <div class="font-bold text-[#8B2626]">第 ${i + 1} 組平衡交換：</div>
-              <div class="text-[#4A382E] leading-relaxed">
-                請 <strong>${badHolder.displayName}</strong>（雙小物）與 <strong>${goodHolder.displayName}</strong>（雙好禮）進行盲選交換：<br>
-                👉 建議交換編號：<strong>#${validGoodGift.lotNum} 號</strong> ⇄ <strong>#${validBadGift.lotNum} 號</strong>（已自動避開各自原送出禮物）
-              </div>
-            </div>
-          `);
-        }
-        swapEl.innerHTML = pairsHtml.join('');
-      }
-
-      document.getElementById('hostResetBox').classList.toggle('hidden', !isHostUser);
-    }
-
-    // ==================== AUTO-INIT ON PAGE LOAD ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const urlRoom = params.get('room');
-      const savedRoom = localStorage.getItem('xmas_last_room');
-      const savedName = localStorage.getItem('xmas_last_name');
-
-      if (urlRoom) {
-        document.getElementById('inputRoomId').value = urlRoom;
-        switchLoginTab('join');
-      } else if (savedRoom) {
-        document.getElementById('inputRoomId').value = savedRoom;
-      }
-
-      if (savedName && (urlRoom || savedRoom)) {
-        const targetRoom = urlRoom || savedRoom;
-        const cachedRaw = localStorage.getItem(`xmas_cache_${targetRoom}`);
-        if (cachedRaw) {
-          try {
-            const cached = JSON.parse(cachedRaw);
-            if (cached.players && cached.players[savedName]) {
-              document.getElementById('inputPlayerName').value = cached.players[savedName].displayName;
-            }
-          } catch (e) {}
-        }
-      }
-    });
-  </script>
+    $('bReset').classList.toggle('hidden',!isHost);
+  }
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  const r=new URLSearchParams(location.search).get('room')||localStorage.getItem('xl_r');
+  if(r){$('inRoom').value=r;swTab('join');}
+});
+</script>
 </body>
 </html>
