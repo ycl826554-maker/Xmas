@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖誕神祕拍賣會｜2026.12.26 C15</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oat: '#F8F5F0',
+            oatDark: '#EFECE6',
+            coffee: '#4A3B32',
+            coffeeLight: '#7A685D',
+            wine: '#8C3B3B',
+            wineDark: '#6E2B2B',
+            sage: '#5B6E5D',
+            sageDark: '#435445',
+            goldAccent: '#C5A059'
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8F5F0;
+      color: #4A3B32;
+      touch-action: manipulation;
+      background-image: radial-gradient(#E5DFD5 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .card-soft {
+      background-color: #FFFDF9;
+      border: 1px solid #E6DFD3;
+      box-shadow: 0 8px 24px -6px rgba(74, 59, 50, 0.08);
+    }
+    .btn-wine {
+      background: linear-gradient(135deg, #9E4747 0%, #8C3B3B 100%);
+      color: #FFFDF9;
+    }
+    .btn-wine:active { transform: scale(0.98); }
+    .btn-sage {
+      background: linear-gradient(135deg, #6B806D 0%, #5B6E5D 100%);
+      color: #FFFDF9;
+    }
+    .btn-sage:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 font-sans">
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div class="bg-coffee text-oat px-4 py-3 rounded-2xl shadow-xl border border-goldAccent/40 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+      <span id="toastIcon">🎄</span>
+      <span id="toastMessage">訊息提示</span>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (No native confirm/alert) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-coffee/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-oatDark space-y-4">
+      <h3 id="confirmTitle" class="text-wine font-serif font-bold text-lg">確認操作</h3>
+      <p id="confirmDesc" class="text-xs sm:text-sm text-coffeeLight leading-relaxed">確定要執行此動作嗎？</p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="btnConfirmCancel" type="button" class="py-3 rounded-2xl border border-gray-300 text-coffeeLight font-semibold text-xs sm:text-sm hover:bg-gray-50">
+          取消
+        </button>
+        <button id="btnConfirmOk" type="button" class="py-3 rounded-2xl btn-wine font-semibold text-xs sm:text-sm shadow">
+          確定執行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="w-full max-w-md card-soft rounded-3xl p-4 mb-4 text-center relative overflow-hidden">
+    <div class="flex items-center justify-between text-[11px] text-coffeeLight mb-1.5 gap-1 flex-wrap">
+      <span class="bg-oat px-2.5 py-0.5 rounded-full border border-oatDark font-medium">
+        🎄 2026.12.26 · 18:00 · C15
+      </span>
+      <span id="cloudStatusBadge" class="bg-oat px-2.5 py-0.5 rounded-full border border-oatDark text-[10px] font-bold text-coffeeLight">
+        ⚪ 尚未連線房間
+      </span>
+    </div>
+
+    <h1 id="mainTitle" class="font-serif text-xl sm:text-2xl font-black text-wine tracking-wide">
+      聖誕神祕拍賣會
+    </h1>
+    <p id="subTitle" class="text-xs text-coffeeLight mt-0.5">
+      Merry Christmas & Secret Auction
+    </p>
+
+    <div id="loggedUserBar" class="hidden mt-3 pt-2.5 border-t border-oatDark flex items-center justify-between text-xs gap-2">
+      <span class="font-bold text-coffee truncate">
+        👤 <span id="headerUserName">玩家</span>
+      </span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnManualRefresh" type="button" class="px-3 py-1.5 rounded-xl bg-sage/15 hover:bg-sage/25 text-sageDark font-bold text-[11px] transition">
+          🔄 立即重新整理
+        </button>
+        <button id="btnSwitchUser" type="button" class="px-2 py-1 text-[11px] text-coffeeLight underline hover:text-wine">
+          切換
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="w-full max-w-md flex-1 flex flex-col space-y-4">
+
+    <!-- SCREEN 1: CLOUD ROOM LOGIN & HOST CREATION -->
+    <section id="screenLogin" class="card-soft rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <span class="inline-block px-3 py-1 rounded-full bg-sage/15 text-sageDark text-[11px] font-bold">
+          HTTPS 跨手機即時雲端同步
+        </span>
+        <h2 class="font-serif text-lg font-bold text-coffee pt-0.5">進入聖誕拍賣會場</h2>
+        <p class="text-xs text-coffeeLight leading-relaxed">
+          活動前一週抽籤投稿、活動當天輸入相同名字即可恢復進度！
+        </p>
+      </div>
+
+      <!-- Invited Room Banner (Shown automatically when opened with ?room=...) -->
+      <div id="invitedRoomBanner" class="hidden p-3.5 rounded-2xl bg-sage/10 border border-sage/30 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-sageDark">✅ 已透過專屬邀請連結鎖定雲端房間</span>
+          <button id="btnUnlockRoomInput" type="button" class="text-[11px] text-wine underline">更換房號</button>
+        </div>
+        <p class="text-[11px] text-coffeeLight font-mono truncate">房間代碼：<span id="invitedRoomIdDisplay" class="font-bold text-coffee"></span></p>
+      </div>
+
+      <!-- Mode Tabs: Join Existing Room vs Host Create New Cloud Room -->
+      <div id="loginModeTabs" class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-oat border border-oatDark">
+        <button id="tabJoinRoom" type="button" class="py-2.5 rounded-xl bg-white shadow-xs text-xs font-bold text-wine transition">
+          🎟️ 加入現有房間
+        </button>
+        <button id="tabCreateRoom" type="button" class="py-2.5 rounded-xl text-xs font-bold text-coffeeLight hover:text-coffee transition">
+          👑 主持人建新房間
+        </button>
+      </div>
+
+      <!-- Form A: Join Existing Room -->
+      <div id="panelJoinRoom" class="space-y-4">
+        <div id="roomCodeInputGroup">
+          <label class="block text-xs font-bold text-coffee mb-1.5">
+            1. 雲端房間代碼 <span class="text-coffeeLight font-normal">(貼上主持人提供的代碼)</span>
+          </label>
+          <input type="text" id="inputJoinRoomId" placeholder="例如：1342567890123456789"
+            class="w-full px-4 py-3.5 rounded-2xl bg-oat border border-oatDark text-coffee font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-wine/40">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-coffee mb-1.5">
+            2. 你的玩家名字 <span class="text-coffeeLight font-normal">(自動去空白與忽略大小寫)</span>
+          </label>
+          <input type="text" id="inputJoinName" maxlength="12" placeholder="例如：小宇、Mina、阿哲"
+            class="w-full px-4 py-3.5 rounded-2xl bg-oat border border-oatDark text-coffee font-medium text-sm focus:outline-none focus:ring-2 focus:ring-wine/40">
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-oat border border-oatDark cursor-pointer select-none">
+          <input type="checkbox" id="chkJoinAsHost" class="w-4 h-4 accent-[#8C3B3B] rounded">
+          <span class="text-xs font-bold text-coffee">👑 我是主持人（開啟控場與讀稿後台）</span>
+        </label>
+
+        <button id="btnJoinCloudRoom" type="button" class="w-full py-4 rounded-2xl btn-wine font-bold text-sm shadow-md transition">
+          登入 / 報到進入會場
+        </button>
+      </div>
+
+      <!-- Form B: Host Create New Cloud Room -->
+      <div id="panelCreateRoom" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl bg-wine/5 border border-wine/20 text-xs text-coffee space-y-1 leading-relaxed">
+          <div class="font-bold text-wine">👑 主持人一鍵開房說明：</div>
+          <p class="text-[11px] text-coffeeLight">
+            系統會向雲端申請一個專屬房間並產生<strong>專屬邀請連結</strong>。你只要把連結貼到 LINE 群組，大家點開連房號都不用打！
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-coffee mb-1.5">
+            主持人名字 <span class="text-coffeeLight font-normal">(你同時也是 7 位玩家之一)</span>
+          </label>
+          <input type="text" id="inputHostName" maxlength="12" placeholder="輸入你的名字"
+            class="w-full px-4 py-3.5 rounded-2xl bg-oat border border-oatDark text-coffee font-medium text-sm focus:outline-none focus:ring-2 focus:ring-wine/40">
+        </div>
+
+        <button id="btnCreateCloudRoom" type="button" class="w-full py-4 rounded-2xl btn-wine font-bold text-sm shadow-md transition">
+          ✨ 建立雲端房間並取得邀請連結
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: STAGE 1 - PRE-EVENT LOTTERY & ANONYMOUS PITCHES -->
+    <section id="screenStage1" class="hidden space-y-4">
+
+      <!-- Host Share Invite Link Card -->
+      <div id="s1ShareLinkCard" class="hidden card-soft rounded-3xl p-4 bg-sage/10 border border-sage/30 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-sageDark">🔗 專屬雲端邀請連結（傳到 LINE 群組）</span>
+          <span class="text-[10px] font-mono bg-white px-2 py-0.5 rounded-full border border-sage/20 text-coffee" id="s1ShortRoomBadge"></span>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="shareUrlBox" readonly
+            class="flex-1 px-3 py-2 rounded-xl bg-white border border-oatDark text-[11px] font-mono text-coffeeLight select-all focus:outline-none">
+          <button id="btnCopyInviteLink" type="button" class="px-4 py-2 rounded-xl btn-sage font-bold text-xs shadow shrink-0">
+            📋 複製專屬邀請連結
+          </button>
+        </div>
+      </div>
+
+      <!-- Player's Secret Numbers & Pitches -->
+      <div id="s1PlayerCard" class="card-soft rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-oatDark pb-3">
+          <div>
+            <h2 class="font-serif font-bold text-base text-wine">🎟️ 你的專屬秘密編號</h2>
+            <p class="text-[11px] text-coffeeLight mt-0.5">在家寫好貼紙貼在禮物底部，進場盲放上桌</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-sage/15 text-sageDark text-[11px] font-bold">已綁定名字</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3.5 rounded-2xl bg-wine/5 border border-wine/20 space-y-1">
+            <span class="inline-block text-[11px] font-bold text-wine bg-wine/10 px-2 py-0.5 rounded-full">
+              🔴 精選好禮 ($900–$1,100)
+            </span>
+            <div class="font-serif text-3xl font-black text-wine pt-1">
+              #<span id="s1GoodNum">--</span>
+            </div>
+            <span class="block text-[10px] text-coffeeLight">實用、有質感的好禮</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sage/10 border border-sage/25 space-y-1">
+            <span class="inline-block text-[11px] font-bold text-sageDark bg-sage/20 px-2 py-0.5 rounded-full">
+              🔵 趣味小物 ($100–$150)
+            </span>
+            <div class="font-serif text-3xl font-black text-sageDark pt-1">
+              #<span id="s1FunNum">--</span>
+            </div>
+            <span class="block text-[10px] text-coffeeLight">輕鬆、有梗的小東西</span>
+          </div>
+        </div>
+
+        <!-- Pitch Form -->
+        <div class="pt-2 border-t border-oatDark space-y-3">
+          <div>
+            <h3 class="font-serif font-bold text-sm text-coffee">✍️ 填寫兩段「不說謊」介紹詞</h3>
+            <p class="text-[11px] text-coffeeLight mt-0.5">
+              現場由主持人匿名朗讀！<strong>必須符合事實、絕對不能說謊</strong>，可吹捧或逆向吐槽。
+            </p>
+          </div>
+
+          <div>
+            <label class="flex items-center justify-between text-xs font-bold text-wine mb-1">
+              <span>編號 #<span id="s1GoodNumLabel">--</span>（精選好禮）介紹詞：</span>
+              <span id="goodPitchStatus" class="text-[10px] font-normal text-coffeeLight">尚未填寫</span>
+            </label>
+            <textarea id="inputGoodPitch" rows="3" placeholder="例如：這是一樣每天都會用到的東西，外盒是白色的，重量跟一瓶礦泉水差不多..."
+              class="w-full p-3 rounded-2xl bg-oat border border-oatDark text-xs text-coffee leading-relaxed focus:outline-none focus:ring-2 focus:ring-wine/40"></textarea>
+          </div>
+
+          <div>
+            <label class="flex items-center justify-between text-xs font-bold text-sageDark mb-1">
+              <span>編號 #<span id="s1FunNumLabel">--</span>（趣味小物）介紹詞：</span>
+              <span id="funPitchStatus" class="text-[10px] font-normal text-coffeeLight">尚未填寫</span>
+            </label>
+            <textarea id="inputFunPitch" rows="3" placeholder="例如：這份禮物在網路上評價非常兩極，收到的人通常會發出驚呼聲，而且不需要插電..."
+              class="w-full p-3 rounded-2xl bg-oat border border-oatDark text-xs text-coffee leading-relaxed focus:outline-none focus:ring-2 focus:ring-sage/40"></textarea>
+          </div>
+
+          <button id="btnSavePitches" type="button" class="w-full py-3.5 rounded-2xl btn-wine font-bold text-sm shadow-md transition">
+            💾 儲存 / 更新我的介紹詞
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-Time Cloud Roster -->
+      <div class="card-soft rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-oatDark pb-2.5">
+          <h3 class="font-serif font-bold text-sm text-coffee">
+            👥 全場報到進度 (<span id="s1PlayerCount" class="text-wine">0</span> / 7 人已報到)
+          </h3>
+          <span class="text-[10px] text-sageDark font-bold bg-sage/10 px-2 py-0.5 rounded-full">雲端即時同步</span>
+        </div>
+
+        <div id="s1RosterList" class="space-y-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Host Anonymous Teleprompter & Launch Auction -->
+      <div id="s1HostPanel" class="hidden space-y-4">
+        <div class="card-soft rounded-3xl p-5 space-y-3 border-2 border-wine/30">
+          <div class="flex items-center justify-between border-b border-oatDark pb-2.5">
+            <div>
+              <h3 class="font-serif font-bold text-sm text-wine">
+                📜 主持人 100% 匿名讀稿小抄（#1 ～ #14）
+              </h3>
+              <p class="text-[10px] text-coffeeLight">已隱藏送禮者姓名與紅藍標籤，主持人也可安心盲猜！</p>
+            </div>
+            <span id="s1PitchCountBadge" class="text-xs font-bold text-sageDark bg-sage/15 px-2.5 py-1 rounded-full">
+              0/14 篇
+            </span>
+          </div>
+
+          <div id="hostAnonymousScriptList" class="max-h-72 overflow-y-auto space-y-2.5 pr-1">
+            <!-- Sorted #1..#14 anonymous pitches -->
+          </div>
+        </div>
+
+        <div class="card-soft rounded-3xl p-5 bg-coffee text-oat space-y-3">
+          <p class="text-xs text-oat/85 leading-relaxed">
+            👑 <strong>12/26 派對當天全員到齊後：</strong>確認大家的禮物都已放上禮物桌，點擊下方按鈕即可全場同步進入競標模式！
+          </p>
+          <button id="btnLaunchAuction" type="button" class="w-full py-4 rounded-2xl btn-wine font-bold text-sm shadow-lg border border-goldAccent/40">
+            🚀 全員到齊，正式啟動派對競標
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: STAGE 2 - 14-ROUND LIVE ANONYMOUS AUCTION -->
+    <section id="screenStage2" class="hidden space-y-4">
+
+      <!-- Round & Points Header -->
+      <div class="card-soft rounded-3xl p-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] text-coffeeLight block">拍賣進度</span>
+          <span class="font-serif font-black text-lg text-coffee">
+            第 <span id="s2RoundNum" class="text-wine text-xl">1</span> / 14 輪
+          </span>
+        </div>
+
+        <div class="text-right">
+          <span class="text-[11px] text-coffeeLight block">你的剩餘點數 / 得標數</span>
+          <div class="font-bold text-sm text-wine">
+            <span id="s2MyPoints" class="text-xl font-black font-mono">100</span> 點
+            <span class="text-xs text-sageDark bg-sage/15 px-2 py-0.5 rounded-full ml-1">
+              已標 <span id="s2MyWonCount">0</span>/2 份
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Gift Stage & Host Teleprompter -->
+      <div class="card-soft rounded-3xl p-5 space-y-4 border-2 border-goldAccent/50">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-wine/10 text-wine text-xs font-bold">
+            🔨 本輪競標標的
+          </span>
+          <span class="text-[11px] text-sageDark font-bold">
+            🕵️ 原主人完全匿名
+          </span>
+        </div>
+
+        <div class="text-center py-1">
+          <div class="font-serif text-4xl font-black text-wine tracking-wider">
+            第 <span id="s2CurrentItemId" class="text-5xl text-coffee">--</span> 號禮物
+          </div>
+          <p class="text-xs text-sageDark font-semibold mt-1.5">
+            📢 請主持人展示桌上對應號碼禮物，並朗讀下方介紹詞！
+          </p>
+        </div>
+
+        <!-- Anonymous Pitch Box -->
+        <div class="p-4 rounded-2xl bg-oat border border-oatDark space-y-1.5">
+          <div class="text-[11px] font-bold text-coffeeLight">
+            💬 禮物的「不說謊」介紹詞：
+          </div>
+          <p id="s2CurrentPitch" class="text-sm text-coffee font-medium leading-relaxed whitespace-pre-line">
+            （載入介紹詞中...）
+          </p>
+        </div>
+
+        <!-- Live Highest Bid Banner (Hides bidder identity to prevent collusion) -->
+        <div class="p-4 rounded-2xl bg-wine/5 border border-wine/20 text-center space-y-1">
+          <span class="text-xs text-coffeeLight font-medium">目前場上最高出價</span>
+          <div class="font-mono text-3xl font-black text-wine">
+            <span id="s2HighBidAmount">0</span> <span class="text-sm font-sans font-bold text-coffeeLight">點</span>
+          </div>
+          <div id="s2HighBidStatus" class="text-xs font-bold text-sageDark">
+            尚無人出價（底價 1 點起標）
+          </div>
+        </div>
+      </div>
+
+      <!-- Round 13 & 14 Dual-Source Conflict Auto-Rescue -->
+      <div id="s2RescueBox" class="hidden card-soft rounded-3xl p-4 bg-amber-50 border-2 border-amber-400 space-y-3">
+        <div class="text-amber-900 font-bold text-sm">
+          🛟 第 13/14 輪來源衝突自動救援
+        </div>
+        <p class="text-xs text-amber-800 leading-relaxed">
+          系統偵測到尚未買滿 2 份的玩家對此禮物有「自我來源」或「防包軌同來源」衝突！請主持人點擊下方一鍵合法換標救援：
+        </p>
+        <div id="s2RescueHostButtons" class="hidden space-y-2"></div>
+        <p id="s2RescuePlayerNotice" class="hidden text-xs font-bold text-amber-900 text-center py-1">
+          ⏳ 請稍候，主持人正在執行防衝突交換結標...
+        </p>
+      </div>
+
+      <!-- Player Bidding Controls -->
+      <div id="s2BidCard" class="card-soft rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-coffee">你的出價操作</span>
+          <span id="s2MaxBidHint" class="text-wine font-semibold">單次上限：90 點</span>
+        </div>
+
+        <!-- Discreet Poker Face Lock Notice -->
+        <div id="s2PokerLockBox" class="hidden p-4 rounded-2xl bg-oatDark/90 border border-coffeeLight/30 text-center space-y-1">
+          <div id="s2PokerLockTitle" class="text-xs font-bold text-coffee">
+            🎭 本輪無法出價，請保持撲克臉
+          </div>
+          <p class="text-[11px] text-coffeeLight">
+            切勿發出聲音或表情透露自己被鎖定！
+          </p>
+        </div>
+
+        <!-- Active Bid Buttons -->
+        <div id="s2ActiveBidBox" class="space-y-3">
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-step="1" class="btn-quick-bid py-3 rounded-xl bg-oat hover:bg-oatDark border border-oatDark text-coffee font-bold text-xs transition">+1 點</button>
+            <button type="button" data-step="5" class="btn-quick-bid py-3 rounded-xl bg-oat hover:bg-oatDark border border-oatDark text-coffee font-bold text-xs transition">+5 點</button>
+            <button type="button" data-step="10" class="btn-quick-bid py-3 rounded-xl bg-oat hover:bg-oatDark border border-oatDark text-coffee font-bold text-xs transition">+10 點</button>
+            <button type="button" data-step="20" class="btn-quick-bid py-3 rounded-xl bg-oat hover:bg-oatDark border border-oatDark text-coffee font-bold text-xs transition">+20 點</button>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="number" id="inputBidAmount" min="1" max="100" placeholder="輸入自訂總點數"
+              class="flex-1 px-3.5 py-3 rounded-xl bg-oat border border-oatDark text-xs font-mono font-bold text-coffee focus:outline-none focus:ring-2 focus:ring-sage/40">
+            <button id="btnPlaceCustomBid" type="button" class="px-6 py-3 rounded-xl btn-sage font-bold text-xs shadow">
+              出價
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Won Items Pill -->
+      <div class="card-soft rounded-3xl p-4 flex items-center justify-between text-xs">
+        <span class="text-coffeeLight font-medium">🛍️ 你目前已標下的禮物編號：</span>
+        <span id="s2MyWonItemsText" class="font-mono font-bold text-coffee text-sm">尚未得標</span>
+      </div>
+
+      <!-- Host Auction Control Console -->
+      <div id="s2HostConsole" class="hidden card-soft rounded-3xl p-5 bg-coffee text-oat space-y-3 border border-goldAccent/40">
+        <div class="flex items-center justify-between border-b border-oat/15 pb-2">
+          <span class="text-xs font-bold text-goldAccent">👑 主持人控場台（結標不公開得標者）</span>
+          <span class="text-[10px] text-oat/70">剩餘未抽：<span id="s2UnauctionedCount">14</span> 份</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btnHammerDown" type="button" class="py-3.5 rounded-2xl btn-wine font-bold text-xs shadow border border-goldAccent/30">
+            🔨 敲槌結標
+          </button>
+          <button id="btnDrawRandomGift" type="button" class="py-3.5 rounded-2xl btn-sage font-bold text-xs shadow">
+            🎲 隨機抽取下一份
+          </button>
+        </div>
+
+        <button id="btnRevealTwist" type="button" class="hidden w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 text-coffee font-black text-xs sm:text-sm shadow-lg">
+          🎭 揭曉隱藏規則：聖誕詐欺拍賣會
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: STAGE 3 - GRAND TWIST & SMART BLIND BALANCING -->
+    <section id="screenStage3" class="hidden space-y-4">
+      <div class="card-soft rounded-3xl p-6 text-center space-y-2.5 border-2 border-wine">
+        <span class="inline-block px-3 py-1 rounded-full bg-wine/15 text-wine text-xs font-black">
+          🎭 終極真相大反轉
+        </span>
+        <h2 class="font-serif text-2xl font-black text-wine tracking-wide">
+          《聖誕詐欺拍賣會》
+        </h2>
+        <p class="text-xs text-coffeeLight leading-relaxed">
+          感謝各位精湛的「不說謊」演技！為了不讓任何人真的帶兩份百元小物回家，系統已啟動<strong>終極平衡儀式</strong>，讓全場 7 人最終都能帶走「1 份千元好禮 ＋ 1 份趣味小物」！
+        </p>
+      </div>
+
+      <!-- My Personal Settlement -->
+      <div class="card-soft rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-oatDark pb-2">
+          <h3 class="font-serif font-bold text-sm text-coffee">🎁 你的競標結算結果</h3>
+          <span id="s3MyBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-oat text-coffee">結算中</span>
+        </div>
+        <div id="s3MyLootGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Smart Conflict-Free Pairing List -->
+      <div class="card-soft rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-oatDark pb-2.5">
+          <h3 class="font-serif font-bold text-sm text-sageDark">
+            ⚖️ 智慧避嫌 1 對 1 盲選配對名單
+          </h3>
+          <span class="text-[10px] bg-sage/15 text-sageDark px-2 py-0.5 rounded-full font-bold">
+            已避開原送禮者來源
+          </span>
+        </div>
+
+        <div id="s3PairingContainer" class="space-y-3"></div>
+
+        <div class="p-3.5 rounded-2xl bg-oat border border-oatDark space-y-1">
+          <div class="text-xs font-bold text-wine">🙈 盲選防作弊執行規則：</div>
+          <p class="text-[11px] text-coffeeLight leading-relaxed">
+            請<strong>雙好禮玩家</strong>將兩份禮物<strong>背在身後</strong>，讓對應的<strong>雙藍玩家</strong>直接報編號盲選 1 份交換，<strong>嚴禁掂重量！</strong>
+          </p>
+        </div>
+
+        <div id="s3SwapCompleteArea" class="pt-1">
+          <button id="btnConfirmSwapDone" type="button" class="w-full py-3.5 rounded-2xl btn-sage font-bold text-xs sm:text-sm shadow">
+            🎉 完成全場平衡交換（全體 1 紅 1 藍大合照！）
+          </button>
+          <div id="s3SwapDoneBanner" class="hidden p-4 rounded-2xl bg-sage/15 border border-sage/30 text-center space-y-1">
+            <div class="text-sm font-black text-sageDark">🎄 恭喜！全場 7 人皆已達成「1 紅 1 藍」完美平衡！</div>
+            <p class="text-xs text-coffeeLight">現在可以全場一起大拆禮，揭曉誰才是最佳詐欺文案大師！</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 1..14 Gift Truth Accordion -->
+      <details class="card-soft rounded-3xl p-4 text-xs">
+        <summary class="font-bold text-coffee cursor-pointer select-none flex items-center justify-between">
+          <span>🔍 點此揭曉 1～14 號禮物真實身分與送禮者</span>
+          <span class="text-coffeeLight">▼</span>
+        </summary>
+        <div id="s3FullTruthList" class="mt-3 pt-3 border-t border-oatDark space-y-2"></div>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-md text-center py-4 text-[11px] text-coffeeLight">
+    See you on December 26th · 18:00 · C15
+  </footer>
+
+  <!-- HTTPS REST API Cloud Sync & Game Engine -->
+  <script>
+    // =========================================================================
+    // 1. HTTPS REST CLOUD ENGINE (JSONBlob.com + Optimistic Concurrency Merge)
+    // =========================================================================
+    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
+    const LOCAL_SESSION_KEY = 'xmas_c15_session_v4';
+    const LOCAL_BACKUP_PREFIX = 'xmas_c15_room_backup_v4_';
+
+    let activeRoomId = null;
+    let currentPlayerKey = null;
+    let isHostRole = false;
+    let roomState = null;
+    let pollInterval = null;
+    let hasLoadedPitchInputs = false;
+
+    // Toast & Custom Modal Helpers
+    let toastTimeout = null;
+    function showToast(msg, icon = '🎄') {
+      const box = document.getElementById('toastContainer');
+      document.getElementById('toastIcon').innerText = icon;
+      document.getElementById('toastMessage').innerText = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 3200);
+    }
+
+    function showConfirm(title, desc) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').innerText = title;
+        document.getElementById('confirmDesc').innerText = desc;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const okBtn = document.getElementById('btnConfirmOk');
+        const cancelBtn = document.getElementById('btnConfirmCancel');
+        const finish = (ans) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(ans);
+        };
+        okBtn.onclick = () => finish(true);
+        cancelBtn.onclick = () => finish(false);
+      });
+    }
+
+    function updateCloudBadge(online, textOverride = null) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!online) {
+        badge.innerText = textOverride || '⚪ 尚未連線房間';
+        badge.className = 'bg-oat px-2.5 py-0.5 rounded-full border border-oatDark text-[10px] font-bold text-coffeeLight';
+        return;
+      }
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      badge.innerText = textOverride || `🟢 雲端同步中 · 最後更新 ${hh}:${mm}:${ss}`;
+      badge.className = 'bg-sage/15 px-2.5 py-0.5 rounded-full border border-sage/30 text-[10px] font-bold text-sageDark';
+    }
+
+    function buildInviteUrl(roomId) {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?room=${encodeURIComponent(roomId)}`;
+    }
+
+    function createInitialRoomState(hostKey, hostDisplayName, goodNum, funNum) {
+      return {
+        version: 1,
+        stage: 'STAGE1',
+        currentRound: 0,
+        currentItemId: null,
+        drawnItems: [],
+        swapCompleted: false,
+        currentBid: { round: 0, amount: 0, bidderKey: null, bidderName: null },
+        players: {
+          [hostKey]: {
+            name: hostDisplayName,
+            goodNum,
+            funNum,
+            points: 100,
+            wonItems: []
+          }
+        },
+        items: {
+          [goodNum]: { id: goodNum, ownerKey: hostKey, ownerName: hostDisplayName, type: 'GOOD', pitch: '', wonBy: null },
+          [funNum]: { id: funNum, ownerKey: hostKey, ownerName: hostDisplayName, type: 'FUN', pitch: '', wonBy: null }
+        }
+      };
+    }
+
+    function drawTwoAvailableNumbers(existingItems = {}) {
+      const used = new Set(Object.keys(existingItems).map(k => parseInt(k, 10)));
+      const pool = [];
+      for (let i = 1; i <= 14; i++) {
+        if (!used.has(i)) pool.push(i);
+      }
+      if (pool.length < 2) return null;
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return { goodNum: pool[0], funNum: pool[1] };
+    }
+
+    // POST to create a brand-new JSONBlob room
+    async function cloudCreateRoom(initialPayload) {
+      const res = await fetch(JSONBLOB_API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(initialPayload)
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const loc = res.headers.get('Location') || res.headers.get('X-jsonblob') || '';
+      const blobId = loc.split('/').filter(Boolean).pop();
+      if (!blobId) {
+        throw new Error('無法取得雲端房間代碼（Location Header 遺失）');
+      }
+      return blobId;
+    }
+
+    // GET latest state from JSONBlob
+    async function syncRead(roomId) {
+      const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(roomId)}?_t=${Date.now()}`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) {
+        throw new Error(`讀取房間失敗 (HTTP ${res.status})`);
+      }
+      const data = await res.json();
+      localStorage.setItem(LOCAL_BACKUP_PREFIX + roomId, JSON.stringify(data));
+      return data;
+    }
+
+    // Optimistic Concurrency Write: Read latest -> Mutate safely -> PUT back
+    async function syncWrite(roomId, mutatorFn) {
+      const latest = await syncRead(roomId);
+      const nextState = await mutatorFn(JSON.parse(JSON.stringify(latest)));
+      if (!nextState) return latest; // No change needed
+
+      nextState.version = (latest.version || 1) + 1;
+
+      const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(roomId)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(nextState)
+      });
+
+      if (!res.ok) {
+        throw new Error(`寫入雲端失敗 (HTTP ${res.status})`);
+      }
+
+      const confirmed = await res.json();
+      localStorage.setItem(LOCAL_BACKUP_PREFIX + roomId, JSON.stringify(confirmed));
+      roomState = confirmed;
+      updateCloudBadge(true);
+      renderApp();
+      return confirmed;
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollInterval = setInterval(async () => {
+        if (!activeRoomId) return;
+        try {
+          const latest = await syncRead(activeRoomId);
+          updateCloudBadge(true);
+          if (!roomState || (latest.version || 0) !== (roomState.version || 0)) {
+            roomState = latest;
+            renderApp();
+          }
+        } catch (err) {
+          updateCloudBadge(true, '🟡 連線微幅波動，重試中...');
+        }
+      }, 2500);
+    }
+
+    function stopPolling() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    }
+
+    // =========================================================================
+    // 2. LOGIN, URL QUERY PARAM HANDLING & AUTO-RESTORE
+    // =========================================================================
+    function switchScreen(screenId) {
+      ['screenLogin', 'screenStage1', 'screenStage2', 'screenStage3'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function setLoginTab(mode) {
+      const tabJoin = document.getElementById('tabJoinRoom');
+      const tabCreate = document.getElementById('tabCreateRoom');
+      const panelJoin = document.getElementById('panelJoinRoom');
+      const panelCreate = document.getElementById('panelCreateRoom');
+
+      if (mode === 'CREATE') {
+        tabCreate.className = 'py-2.5 rounded-xl bg-white shadow-xs text-xs font-bold text-wine transition';
+        tabJoin.className = 'py-2.5 rounded-xl text-xs font-bold text-coffeeLight hover:text-coffee transition';
+        panelCreate.classList.remove('hidden');
+        panelJoin.classList.add('hidden');
+      } else {
+        tabJoin.className = 'py-2.5 rounded-xl bg-white shadow-xs text-xs font-bold text-wine transition';
+        tabCreate.className = 'py-2.5 rounded-xl text-xs font-bold text-coffeeLight hover:text-coffee transition';
+        panelJoin.classList.remove('hidden');
+        panelCreate.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('tabJoinRoom').addEventListener('click', () => setLoginTab('JOIN'));
+    document.getElementById('tabCreateRoom').addEventListener('click', () => setLoginTab('CREATE'));
+
+    // Check URL ?room=<BLOB_ID> on load
+    function initFromUrlAndBackup() {
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get('room') || '').trim();
+
+      if (urlRoom) {
+        document.getElementById('inputJoinRoomId').value = urlRoom;
+        document.getElementById('inputJoinRoomId').readOnly = true;
+        document.getElementById('invitedRoomBanner').classList.remove('hidden');
+        document.getElementById('invitedRoomIdDisplay').innerText = urlRoom;
+        document.getElementById('loginModeTabs').classList.add('hidden');
+        setLoginTab('JOIN');
+      }
+
+      // Restore saved session if reloading page
+      try {
+        const savedRaw = localStorage.getItem(LOCAL_SESSION_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          const targetRoom = urlRoom || saved.roomId;
+          if (targetRoom && saved.playerName && (!urlRoom || urlRoom === saved.roomId)) {
+            document.getElementById('inputJoinRoomId').value = targetRoom;
+            document.getElementById('inputJoinName').value = saved.playerName;
+            document.getElementById('chkJoinAsHost').checked = !!saved.isHost;
+            joinExistingCloudRoom(targetRoom, saved.playerName, !!saved.isHost, true);
+          }
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('btnUnlockRoomInput').addEventListener('click', () => {
+      document.getElementById('inputJoinRoomId').readOnly = false;
+      document.getElementById('invitedRoomBanner').classList.add('hidden');
+      document.getElementById('loginModeTabs').classList.remove('hidden');
+    });
+
+    // Host Creates New Cloud Room
+    document.getElementById('btnCreateCloudRoom').addEventListener('click', async () => {
+      const hostName = (document.getElementById('inputHostName').value || '').trim();
+      if (!hostName) {
+        showToast('請輸入主持人名字', '⚠️');
+        return;
+      }
+
+      const btn = document.getElementById('btnCreateCloudRoom');
+      btn.disabled = true;
+      btn.innerText = '⏳ 正在建立雲端房間...';
+
+      try {
+        const hostKey = hostName.toLowerCase();
+        const nums = drawTwoAvailableNumbers({});
+        const initial = createInitialRoomState(hostKey, hostName, nums.goodNum, nums.funNum);
+        const blobId = await cloudCreateRoom(initial);
+
+        // Update browser URL cleanly without reloading so host can share directly
+        const inviteUrl = buildInviteUrl(blobId);
+        try {
+          window.history.replaceState({}, '', `?room=${encodeURIComponent(blobId)}`);
+        } catch (e) {}
+
+        activeRoomId = blobId;
+        currentPlayerKey = hostKey;
+        isHostRole = true;
+        roomState = initial;
+        hasLoadedPitchInputs = false;
+
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+          roomId: blobId,
+          playerName: hostName,
+          isHost: true
+        }));
+        localStorage.setItem(LOCAL_BACKUP_PREFIX + blobId, JSON.stringify(initial));
+
+        document.getElementById('headerUserName').innerText = `${hostName}（主持人兼玩家）`;
+        document.getElementById('loggedUserBar').classList.remove('hidden');
+        document.getElementById('shareUrlBox').value = inviteUrl;
+        document.getElementById('s1ShortRoomBadge').innerText = `房號：${blobId.slice(0, 8)}...`;
+
+        updateCloudBadge(true);
+        startPolling();
+        renderApp();
+        showToast('雲端房間建立成功！請複製連結傳到 LINE 群組', '🎉');
+      } catch (err) {
+        showToast(`建立雲端房間失敗：${err.message}`, '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '✨ 建立雲端房間並取得邀請連結';
+      }
+    });
+
+    // Player / Host Joins Existing Cloud Room
+    async function joinExistingCloudRoom(rawRoomId, rawName, asHost, isSilentAuto = false) {
+      const cleanRoom = (rawRoomId || '').trim();
+      const displayName = (rawName || '').trim();
+
+      if (!cleanRoom) {
+        if (!isSilentAuto) showToast('請輸入或貼上雲端房間代碼', '⚠️');
+        return;
+      }
+      if (!displayName) {
+        if (!isSilentAuto) showToast('請輸入你的玩家名字', '⚠️');
+        return;
+      }
+
+      const btn = document.getElementById('btnJoinCloudRoom');
+      btn.disabled = true;
+      btn.innerText = '⏳ 正在連線雲端房間...';
+
+      const normKey = displayName.toLowerCase();
+
+      try {
+        let wasExisting = false;
+        const updated = await syncWrite(cleanRoom, (state) => {
+          state.players = state.players || {};
+          state.items = state.items || {};
+
+          if (state.players[normKey]) {
+            wasExisting = true;
+            return null; // Already exists, no mutation needed
+          }
+
+          if (Object.keys(state.players).length >= 7) {
+            throw new Error('此房間已滿 7 人！若已登記過請確認名字拼寫完全一致');
+          }
+
+          const nums = drawTwoAvailableNumbers(state.items);
+          if (!nums) {
+            throw new Error('1～14 號已全數抽完');
+          }
+
+          state.players[normKey] = {
+            name: displayName,
+            goodNum: nums.goodNum,
+            funNum: nums.funNum,
+            points: 100,
+            wonItems: []
+          };
+
+          state.items[nums.goodNum] = {
+            id: nums.goodNum,
+            ownerKey: normKey,
+            ownerName: displayName,
+            type: 'GOOD',
+            pitch: '',
+            wonBy: null
+          };
+
+          state.items[nums.funNum] = {
+            id: nums.funNum,
+            ownerKey: normKey,
+            ownerName: displayName,
+            type: 'FUN',
+            pitch: '',
+            wonBy: null
+          };
+
+          return state;
+        });
+
+        activeRoomId = cleanRoom;
+        currentPlayerKey = normKey;
+        isHostRole = asHost;
+        roomState = updated;
+        hasLoadedPitchInputs = false;
+
+        const actualName = (updated.players[normKey] && updated.players[normKey].name) || displayName;
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+          roomId: cleanRoom,
+          playerName: actualName,
+          isHost: asHost
+        }));
+
+        document.getElementById('headerUserName').innerText = asHost ? `${actualName}（主持人兼玩家）` : actualName;
+        document.getElementById('loggedUserBar').classList.remove('hidden');
+        document.getElementById('shareUrlBox').value = buildInviteUrl(cleanRoom);
+        document.getElementById('s1ShortRoomBadge').innerText = `房號：${cleanRoom.slice(0, 8)}...`;
+
+        updateCloudBadge(true);
+        startPolling();
+        renderApp();
+
+        if (wasExisting) {
+          showToast(`歡迎回來，${actualName}！已自動恢復專屬進度`, '✨');
+        } else {
+          showToast(`報到成功！已為 ${actualName} 秘密抽好 2 個號碼`, '🎟️');
+        }
+      } catch (err) {
+        if (!isSilentAuto) {
+          showToast(err.message || '連線房間失敗，請確認房間代碼是否正確', '❌');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '登入 / 報到進入會場';
+      }
+    }
+
+    document.getElementById('btnJoinCloudRoom').addEventListener('click', () => {
+      joinExistingCloudRoom(
+        document.getElementById('inputJoinRoomId').value,
+        document.getElementById('inputJoinName').value,
+        document.getElementById('chkJoinAsHost').checked,
+        false
+      );
+    });
+
+    // Manual Refresh Button
+    document.getElementById('btnManualRefresh').addEventListener('click', async () => {
+      if (!activeRoomId) return;
+      const btn = document.getElementById('btnManualRefresh');
+      btn.disabled = true;
+      btn.innerText = '⏳ 同步中...';
+      try {
+        roomState = await syncRead(activeRoomId);
+        updateCloudBadge(true);
+        renderApp();
+        showToast('已取得雲端最新資料！', '✅');
+      } catch (err) {
+        showToast('重新整理失敗，請檢查網路連線', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🔄 立即重新整理';
+      }
+    });
+
+    // Switch User / Logout
+    document.getElementById('btnSwitchUser').addEventListener('click', () => {
+      stopPolling();
+      activeRoomId = null;
+      currentPlayerKey = null;
+      isHostRole = false;
+      roomState = null;
+      hasLoadedPitchInputs = false;
+      localStorage.removeItem(LOCAL_SESSION_KEY);
+      document.getElementById('loggedUserBar').classList.add('hidden');
+      document.getElementById('mainTitle').innerText = '聖誕神祕拍賣會';
+      document.getElementById('subTitle').innerText = 'Merry Christmas & Secret Auction';
+      updateCloudBadge(false);
+      switchScreen('screenLogin');
+    });
+
+    // Copy Invite Link (iFrame-safe execCommand fallback + Clipboard API)
+    document.getElementById('btnCopyInviteLink').addEventListener('click', () => {
+      const box = document.getElementById('shareUrlBox');
+      box.select();
+      box.setSelectionRange(0, 99999);
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {}
+      if (!copied && navigator.clipboard) {
+        navigator.clipboard.writeText(box.value).catch(() => {});
+      }
+      showToast('已複製專屬邀請連結！快貼到 LINE 群組吧', '📋');
+    });
+
+    // =========================================================================
+    // 3. MASTER VIEW ROUTER
+    // =========================================================================
+    function renderApp() {
+      if (!roomState || !currentPlayerKey) return;
+
+      // Check if current user was removed by host
+      if (!roomState.players || !roomState.players[currentPlayerKey]) {
+        showToast('你的報到紀錄已被主持人移除，請重新登入', '⚠️');
+        document.getElementById('btnSwitchUser').click();
+        return;
+      }
+
+      const stage = roomState.stage || 'STAGE1';
+      if (stage === 'STAGE1') {
+        document.getElementById('mainTitle').innerText = '聖誕神祕拍賣會';
+        document.getElementById('subTitle').innerText = '行前秘密抽籤 ＆ 匿名投稿';
+        switchScreen('screenStage1');
+        renderStage1();
+      } else if (stage === 'STAGE2') {
+        document.getElementById('mainTitle').innerText = '聖誕神祕拍賣會';
+        document.getElementById('subTitle').innerText = '14 輪全場匿名競標進行中';
+        switchScreen('screenStage2');
+        renderStage2();
+      } else if (stage === 'STAGE3') {
+        document.getElementById('mainTitle').innerText = '聖誕詐欺拍賣會';
+        document.getElementById('subTitle').innerText = '終極平衡盲選配對儀式';
+        switchScreen('screenStage3');
+        renderStage3();
+      }
+    }
+
+    // =========================================================================
+    // 4. STAGE 1: LOTTERY, ANONYMOUS PITCHES & HOST DELETE
+    // =========================================================================
+    function renderStage1() {
+      const players = roomState.players || {};
+      const items = roomState.items || {};
+      const me = players[currentPlayerKey];
+
+      if (isHostRole) {
+        document.getElementById('s1ShareLinkCard').classList.remove('hidden');
+        document.getElementById('s1HostPanel').classList.remove('hidden');
+      } else {
+        document.getElementById('s1ShareLinkCard').classList.add('hidden');
+        document.getElementById('s1HostPanel').classList.add('hidden');
+      }
+
+      if (me) {
+        document.getElementById('s1GoodNum').innerText = me.goodNum;
+        document.getElementById('s1FunNum').innerText = me.funNum;
+        document.getElementById('s1GoodNumLabel').innerText = me.goodNum;
+        document.getElementById('s1FunNumLabel').innerText = me.funNum;
+
+        const gItem = items[me.goodNum] || {};
+        const fItem = items[me.funNum] || {};
+
+        if (!hasLoadedPitchInputs) {
+          document.getElementById('inputGoodPitch').value = gItem.pitch || '';
+          document.getElementById('inputFunPitch').value = fItem.pitch || '';
+          hasLoadedPitchInputs = true;
+        }
+
+        const hasG = !!(gItem.pitch && gItem.pitch.trim());
+        const hasF = !!(fItem.pitch && fItem.pitch.trim());
+
+        document.getElementById('goodPitchStatus').innerText = hasG ? '✅ 已雲端儲存' : '尚未填寫';
+        document.getElementById('goodPitchStatus').className = hasG ? 'text-[10px] font-bold text-sageDark' : 'text-[10px] text-coffeeLight';
+
+        document.getElementById('funPitchStatus').innerText = hasF ? '✅ 已雲端儲存' : '尚未填寫';
+        document.getElementById('funPitchStatus').className = hasF ? 'text-[10px] font-bold text-sageDark' : 'text-[10px] text-coffeeLight';
+      }
+
+      // Render Roster (Hides gift numbers; Host sees Delete button)
+      const entries = Object.entries(players);
+      document.getElementById('s1PlayerCount').innerText = entries.length;
+
+      document.getElementById('s1RosterList').innerHTML = entries.map(([pKey, p]) => {
+        const gOk = !!(items[p.goodNum] && items[p.goodNum].pitch && items[p.goodNum].pitch.trim());
+        const fOk = !!(items[p.funNum] && items[p.funNum].pitch && items[p.funNum].pitch.trim());
+        const doneCount = (gOk ? 1 : 0) + (fOk ? 1 : 0);
+
+        const delBtn = isHostRole
+          ? `<button type="button" data-del-key="${encodeURIComponent(pKey)}"
+               class="btn-del-player ml-2 px-2.5 py-1.5 rounded-xl bg-wine/10 hover:bg-wine text-wine hover:text-white border border-wine/25 text-[11px] font-bold transition">
+               🗑️ 刪除
+             </button>`
+          : '';
+
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-oat border border-oatDark">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs">${doneCount === 2 ? '✅' : '✍️'}</span>
+              <span class="text-xs font-bold text-coffee truncate">${p.name}</span>
+            </div>
+            <div class="flex items-center shrink-0">
+              <span class="text-[11px] ${doneCount === 2 ? 'text-sageDark font-bold' : 'text-coffeeLight'}">
+                已抽籤 · 介紹詞 ${doneCount}/2
+              </span>
+              ${delBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (isHostRole) {
+        document.querySelectorAll('.btn-del-player').forEach(btn => {
+          btn.onclick = async () => {
+            const targetKey = decodeURIComponent(btn.getAttribute('data-del-key'));
+            const target = (roomState.players || {})[targetKey];
+            if (!target) return;
+
+            const yes = await showConfirm(
+              '刪除重複或誤植玩家',
+              `確定要刪除「${target.name}」的報到紀錄嗎？系統將靜默回收其 2 個禮物編號並清除草稿（絕不洩漏號碼）。`
+            );
+            if (!yes) return;
+
+            try {
+              await syncWrite(activeRoomId, (state) => {
+                const victim = state.players && state.players[targetKey];
+                if (!victim) return null;
+                if (state.items) {
+                  delete state.items[victim.goodNum];
+                  delete state.items[victim.funNum];
+                }
+                delete state.players[targetKey];
+                return state;
+              });
+              showToast(`已刪除「${target.name}」並靜默回收號碼`, '🗑️');
+            } catch (err) {
+              showToast(`刪除失敗：${err.message}`, '❌');
+            }
+          };
+        });
+
+        // Host 100% Anonymous Script Teleprompter (#1 ~ #14, NO sender name, NO red/blue tag)
+        let readyPitches = 0;
+        let teleHtml = '';
+        for (let i = 1; i <= 14; i++) {
+          const it = items[i];
+          const hasText = !!(it && it.pitch && it.pitch.trim());
+          if (hasText) readyPitches++;
+
+          teleHtml += `
+            <div class="p-3 rounded-2xl bg-oat border border-oatDark space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-serif font-bold text-wine">#${i} 號禮物</span>
+                <span class="text-[10px] ${hasText ? 'text-sageDark font-bold' : 'text-coffeeLight'}">
+                  ${hasText ? '已提交介紹詞' : '等待填寫...'}
+                </span>
+              </div>
+              <p class="text-xs text-coffee leading-relaxed whitespace-pre-line">
+                ${hasText ? it.pitch : '（尚未輸入介紹詞）'}
+              </p>
+            </div>
+          `;
+        }
+        document.getElementById('s1PitchCountBadge').innerText = `${readyPitches}/14 篇`;
+        document.getElementById('hostAnonymousScriptList').innerHTML = teleHtml;
+      }
+    }
+
+    // Save Pitches
+    document.getElementById('btnSavePitches').addEventListener('click', async () => {
+      if (!activeRoomId || !currentPlayerKey || !roomState) return;
+      const goodPitch = document.getElementById('inputGoodPitch').value.trim();
+      const funPitch = document.getElementById('inputFunPitch').value.trim();
+
+      const btn = document.getElementById('btnSavePitches');
+      btn.disabled = true;
+      btn.innerText = '⏳ 正在寫入雲端...';
+
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          const me = state.players && state.players[currentPlayerKey];
+          if (!me) throw new Error('找不到你的玩家紀錄');
+          if (state.items[me.goodNum]) state.items[me.goodNum].pitch = goodPitch;
+          if (state.items[me.funNum]) state.items[me.funNum].pitch = funPitch;
+          return state;
+        });
+        showToast('你的兩段介紹詞已同步儲存至雲端！', '💾');
+      } catch (err) {
+        showToast(`儲存失敗：${err.message}`, '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '💾 儲存 / 更新我的介紹詞';
+      }
+    });
+
+    // Launch Stage 2 Auction
+    document.getElementById('btnLaunchAuction').addEventListener('click', async () => {
+      if (!activeRoomId || !roomState) return;
+      const itemCount = Object.keys(roomState.items || {}).length;
+      if (itemCount < 4) {
+        showToast('至少需要 2 位玩家（4 份禮物）才能啟動競標！', '⚠️');
+        return;
+      }
+      if (itemCount < 14) {
+        const ok = await showConfirm(
+          '目前尚未滿 7 人',
+          `場上目前共有 ${itemCount} 份禮物（未滿 14 份），確定要直接啟動派對競標嗎？`
+        );
+        if (!ok) return;
+      }
+      await drawRandomGiftToCloud();
+    });
+
+    // =========================================================================
+    // 5. STAGE 2: 14-ROUND ANONYMOUS AUCTION & CONFLICT RESCUE
+    // =========================================================================
+    async function drawRandomGiftToCloud() {
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          const allIds = Object.keys(state.items || {}).map(n => parseInt(n, 10));
+          const drawn = state.drawnItems || [];
+          const remaining = allIds.filter(id => !drawn.includes(id));
+
+          if (remaining.length === 0) {
+            throw new Error('所有禮物都已抽完！');
+          }
+
+          const pickedId = remaining[Math.floor(Math.random() * remaining.length)];
+          const nextRound = (state.currentRound || 0) + 1;
+
+          state.stage = 'STAGE2';
+          state.currentRound = nextRound;
+          state.currentItemId = pickedId;
+          state.drawnItems = [...drawn, pickedId];
+          state.currentBid = { round: nextRound, amount: 0, bidderKey: null, bidderName: null };
+          return state;
+        });
+      } catch (err) {
+        showToast(err.message, '⚠️');
+      }
+    }
+
+    function renderStage2() {
+      const players = roomState.players || {};
+      const items = roomState.items || {};
+      const me = players[currentPlayerKey];
+      const itemId = roomState.currentItemId;
+      const item = items[itemId];
+      const drawnCount = (roomState.drawnItems || []).length;
+      const totalItems = Object.keys(items).length;
+
+      document.getElementById('s2RoundNum').innerText = `${roomState.currentRound || 1}`;
+      document.getElementById('s2CurrentItemId').innerText = itemId || '--';
+      document.getElementById('s2CurrentPitch').innerText =
+        (item && item.pitch && item.pitch.trim())
+          ? item.pitch
+          : '（此禮物未填寫文字介紹，請主持人自由發揮描述外觀！）';
+
+      const curBid = roomState.currentBid || { amount: 0, bidderKey: null };
+      const isSold = !!(item && item.wonBy);
+
+      document.getElementById('s2HighBidAmount').innerText = curBid.amount || 0;
+      if (isSold) {
+        document.getElementById('s2HighBidStatus').innerText = '🔨 本輪已敲槌結標（得標者完全保密）';
+        document.getElementById('s2HighBidStatus').className = 'text-xs font-bold text-wine';
+      } else if (curBid.bidderKey) {
+        const isMeHigh = curBid.bidderKey === currentPlayerKey;
+        document.getElementById('s2HighBidStatus').innerText = isMeHigh
+          ? '👑 目前由你領先最高出價！'
+          : '🔥 場上已有玩家出價（出價者匿名防圍標）';
+        document.getElementById('s2HighBidStatus').className = 'text-xs font-bold text-sageDark';
+      } else {
+        document.getElementById('s2HighBidStatus').innerText = '尚無人出價（底價 1 點起標）';
+        document.getElementById('s2HighBidStatus').className = 'text-xs font-medium text-coffeeLight';
+      }
+
+      if (me) {
+        document.getElementById('s2MyPoints').innerText = me.points;
+        const wonArr = me.wonItems || [];
+        document.getElementById('s2MyWonCount').innerText = wonArr.length;
+        document.getElementById('s2MyWonItemsText').innerText =
+          wonArr.length > 0 ? wonArr.map(id => `#${id} 號`).join(' 、 ') : '尚未得標';
+
+        // Check Anti-Cheat & Anti-Monopoly Rules
+        let lockMsg = null;
+        if (isSold) {
+          lockMsg = '本輪已結標，等待主持人抽取下一份禮物';
+        } else if (wonArr.length >= 2) {
+          lockMsg = '你已成功買滿 2 份禮物，安全下莊！';
+        } else if (item && item.ownerKey === currentPlayerKey) {
+          lockMsg = '本輪無法出價，請保持撲克臉（自己準備的禮物）';
+        } else if (item) {
+          const sameSender = wonArr.some(wId => items[wId] && items[wId].ownerKey === item.ownerKey);
+          if (sameSender) {
+            lockMsg = '本輪無法出價，請保持撲克臉（防包軌同一人鎖定）';
+          }
+        }
+
+        const lockBox = document.getElementById('s2PokerLockBox');
+        const activeBox = document.getElementById('s2ActiveBidBox');
+
+        if (lockMsg) {
+          lockBox.classList.remove('hidden');
+          activeBox.classList.add('hidden');
+          document.getElementById('s2PokerLockTitle').innerText = `🎭 ${lockMsg}`;
+        } else {
+          lockBox.classList.add('hidden');
+          activeBox.classList.remove('hidden');
+
+          const maxAllowed = wonArr.length === 0
+            ? (me.points > 10 ? me.points - 10 : me.points)
+            : me.points;
+          document.getElementById('s2MaxBidHint').innerText =
+            wonArr.length === 0
+              ? `買第 1 份上限：${maxAllowed} 點（需保留 10 點）`
+              : `買第 2 份可全押（上限 ${maxAllowed} 點）`;
+        }
+      }
+
+      // Check Round 13 & 14 Conflict Rescue
+      evaluateAndRenderRescue(item, isSold);
+
+      // Host Console
+      if (isHostRole) {
+        document.getElementById('s2HostConsole').classList.remove('hidden');
+        const leftCount = Math.max(0, totalItems - drawnCount);
+        document.getElementById('s2UnauctionedCount').innerText = leftCount;
+
+        const btnHammer = document.getElementById('btnHammerDown');
+        const btnDraw = document.getElementById('btnDrawRandomGift');
+        const btnReveal = document.getElementById('btnRevealTwist');
+
+        btnHammer.disabled = isSold;
+        btnHammer.classList.toggle('opacity-40', isSold);
+
+        if (leftCount === 0 && isSold) {
+          btnDraw.classList.add('hidden');
+          btnReveal.classList.remove('hidden');
+        } else {
+          btnDraw.classList.remove('hidden');
+          btnReveal.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('s2HostConsole').classList.add('hidden');
+      }
+    }
+
+    // Place Bid with Optimistic Concurrency Check
+    async function submitCloudBid(targetAmount) {
+      if (!activeRoomId || !currentPlayerKey || !roomState) return;
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          const me = state.players && state.players[currentPlayerKey];
+          const item = state.items && state.items[state.currentItemId];
+          if (!me || !item || item.wonBy) {
+            throw new Error('本輪已結束出價');
+          }
+
+          const wonCount = (me.wonItems || []).length;
+          if (wonCount >= 2) throw new Error('你已買滿 2 份禮物');
+          if (item.ownerKey === currentPlayerKey) throw new Error('不能標自己的禮物');
+          if ((me.wonItems || []).some(wId => state.items[wId] && state.items[wId].ownerKey === item.ownerKey)) {
+            throw new Error('不可標同一位送禮者的兩份禮物');
+          }
+
+          const curHigh = (state.currentBid && state.currentBid.round === state.currentRound)
+            ? (state.currentBid.amount || 0)
+            : 0;
+
+          if (targetAmount <= curHigh) {
+            throw new Error(`慢了一步！目前場上最高價已達 ${curHigh} 點`);
+          }
+
+          const maxAllowed = wonCount === 0
+            ? (me.points > 10 ? me.points - 10 : me.points)
+            : me.points;
+
+          if (targetAmount > maxAllowed) {
+            throw new Error(`超出你的可用上限（最高 ${maxAllowed} 點）`);
+          }
+
+          state.currentBid = {
+            round: state.currentRound,
+            amount: targetAmount,
+            bidderKey: currentPlayerKey,
+            bidderName: me.name
+          };
+          return state;
+        });
+
+        document.getElementById('inputBidAmount').value = '';
+        showToast(`出價成功：${targetAmount} 點！`, '🔥');
+      } catch (err) {
+        showToast(err.message, '⚠️');
+      }
+    }
+
+    document.querySelectorAll('.btn-quick-bid').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const step = parseInt(btn.getAttribute('data-step'), 10);
+        const curHigh = (roomState && roomState.currentBid && roomState.currentBid.amount) || 0;
+        submitCloudBid(curHigh + step);
+      });
+    });
+
+    document.getElementById('btnPlaceCustomBid').addEventListener('click', () => {
+      const val = parseInt(document.getElementById('inputBidAmount').value, 10);
+      if (isNaN(val) || val <= 0) {
+        showToast('請輸入有效的出價點數', '⚠️');
+        return;
+      }
+      submitCloudBid(val);
+    });
+
+    // Hammer Down
+    document.getElementById('btnHammerDown').addEventListener('click', async () => {
+      if (!activeRoomId || !roomState) return;
+      const curBid = roomState.currentBid || {};
+      const item = roomState.items[roomState.currentItemId];
+      if (!item || item.wonBy) return;
+
+      if (!curBid.bidderKey) {
+        // Unsold: assign randomly at 1 pt to an eligible unfulfilled player
+        const eligible = Object.entries(roomState.players || {}).filter(([pKey, p]) => {
+          if ((p.wonItems || []).length >= 2) return false;
+          if (pKey === item.ownerKey) return false;
+          return !(p.wonItems || []).some(wId => roomState.items[wId] && roomState.items[wId].ownerKey === item.ownerKey);
+        });
+
+        if (eligible.length === 0) {
+          showToast('無人出價且無合法買家，請使用上方救援按鈕', '⚠️');
+          return;
+        }
+
+        const ok = await showConfirm('無人出價底價分配', '本輪無人出價，是否以底價 1 點隨機分配給一位合法買家？');
+        if (!ok) return;
+
+        const [luckyKey] = eligible[Math.floor(Math.random() * eligible.length)];
+        await commitHammerToCloud(luckyKey, 1);
+      } else {
+        await commitHammerToCloud(curBid.bidderKey, curBid.amount);
+      }
+    });
+
+    async function commitHammerToCloud(winnerKey, amount) {
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          const item = state.items[state.currentItemId];
+          const winner = state.players[winnerKey];
+          if (!item || !winner || item.wonBy) return null;
+
+          winner.points = Math.max(0, winner.points - amount);
+          winner.wonItems = [...(winner.wonItems || []), item.id];
+          item.wonBy = winner.name;
+          return state;
+        });
+        showToast(`🔨 第 #${roomState.currentItemId} 號禮物以 ${amount} 點成交！`, '🎉');
+      } catch (err) {
+        showToast(`結標失敗：${err.message}`, '❌');
+      }
+    }
+
+    document.getElementById('btnDrawRandomGift').addEventListener('click', drawRandomGiftToCloud);
+
+    // Round 13 & 14 Conflict Auto-Rescue Logic
+    function evaluateAndRenderRescue(currentItem, isSold) {
+      const box = document.getElementById('s2RescueBox');
+      if (!currentItem || isSold) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const entries = Object.entries(roomState.players || {});
+      const items = roomState.items || {};
+      const unfulfilled = entries.filter(([_, p]) => (p.wonItems || []).length < 2);
+
+      const validBidders = unfulfilled.filter(([pKey, p]) => {
+        if (pKey === currentItem.ownerKey) return false;
+        return !(p.wonItems || []).some(wId => items[wId] && items[wId].ownerKey === currentItem.ownerKey);
+      });
+
+      if (unfulfilled.length > 0 && validBidders.length === 0) {
+        box.classList.remove('hidden');
+        if (isHostRole) {
+          const btnContainer = document.getElementById('s2RescueHostButtons');
+          btnContainer.classList.remove('hidden');
+          document.getElementById('s2RescuePlayerNotice').classList.add('hidden');
+
+          const [lockedKey, lockedPlayer] = unfulfilled[0];
+          const completedPlayers = entries.filter(([_, p]) => (p.wonItems || []).length === 2);
+
+          const partners = completedPlayers.filter(([cpKey, cp]) => {
+            if (cpKey === currentItem.ownerKey) return false;
+            if ((cp.wonItems || []).some(wId => items[wId] && items[wId].ownerKey === currentItem.ownerKey)) return false;
+            return (cp.wonItems || []).some(wId => {
+              const cand = items[wId];
+              if (!cand || cand.ownerKey === lockedKey) return false;
+              return !(lockedPlayer.wonItems || []).some(lwId => items[lwId] && items[lwId].ownerKey === cand.ownerKey);
+            });
+          });
+
+          if (partners.length === 0) {
+            btnContainer.innerHTML = `
+              <button id="btnForceRescue" type="button" class="w-full py-3 rounded-xl btn-wine text-xs font-bold shadow">
+                強制以 1 點指派給 ${lockedPlayer.name} 結標
+              </button>
+            `;
+            document.getElementById('btnForceRescue').onclick = () => commitHammerToCloud(lockedKey, 1);
+          } else {
+            btnContainer.innerHTML = partners.map(([cpKey, cp]) => `
+              <button type="button" data-partner="${encodeURIComponent(cpKey)}"
+                class="btn-exec-rescue w-full py-3 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow text-left flex items-center justify-between">
+                <span>請【${cp.name}】與【${lockedPlayer.name}】互換一份合法禮物並結標</span>
+                <span>⇄</span>
+              </button>
+            `).join('');
+
+            document.querySelectorAll('.btn-exec-rescue').forEach(btn => {
+              btn.onclick = () => executeCloudRescueSwap(decodeURIComponent(btn.getAttribute('data-partner')), lockedKey);
+            });
+          }
+        } else {
+          document.getElementById('s2RescueHostButtons').classList.add('hidden');
+          document.getElementById('s2RescuePlayerNotice').classList.remove('hidden');
+        }
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    async function executeCloudRescueSwap(partnerKey, lockedKey) {
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          const cp = state.players[partnerKey];
+          const lp = state.players[lockedKey];
+          const items = state.items;
+          const curId = state.currentItemId;
+          if (!cp || !lp || !items[curId] || items[curId].wonBy) return null;
+
+          const swapGiftId = (cp.wonItems || []).find(wId => {
+            const cand = items[wId];
+            if (!cand || cand.ownerKey === lockedKey) return false;
+            return !(lp.wonItems || []).some(lwId => items[lwId] && items[lwId].ownerKey === cand.ownerKey);
+          });
+
+          if (!swapGiftId) throw new Error('找不到可交換的禮物');
+
+          const bidCost = Math.max(1, (state.currentBid && state.currentBid.amount) || 1);
+          cp.wonItems = cp.wonItems.filter(id => id !== swapGiftId).concat(curId);
+          lp.wonItems = (lp.wonItems || []).concat(swapGiftId);
+          lp.points = Math.max(0, lp.points - bidCost);
+
+          items[swapGiftId].wonBy = lp.name;
+          items[curId].wonBy = cp.name;
+          return state;
+        });
+        showToast('已完成來源衝突救援交換結標！', '🛟');
+      } catch (err) {
+        showToast(`救援失敗：${err.message}`, '❌');
+      }
+    }
+
+    // Reveal Grand Twist
+    document.getElementById('btnRevealTwist').addEventListener('click', async () => {
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          state.stage = 'STAGE3';
+          return state;
+        });
+      } catch (err) {
+        showToast(`切換失敗：${err.message}`, '❌');
+      }
+    });
+
+    // =========================================================================
+    // 6. STAGE 3: REVEAL FRAUD AUCTION & SMART CONFLICT-FREE BLIND PAIRING
+    // =========================================================================
+    function renderStage3() {
+      const players = roomState.players || {};
+      const items = roomState.items || {};
+      const me = players[currentPlayerKey];
+
+      if (me) {
+        const wonIds = me.wonItems || [];
+        const goodCnt = wonIds.filter(id => items[id] && items[id].type === 'GOOD').length;
+        const badge = document.getElementById('s3MyBadge');
+
+        if (goodCnt === 1 && wonIds.length === 2) {
+          badge.innerText = '✅ 1紅1藍（完美安全過關）';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage/15 text-sageDark';
+        } else if (goodCnt === 2) {
+          badge.innerText = '🔴🔴 雙紅（需參與平衡盲選）';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-wine/15 text-wine';
+        } else {
+          badge.innerText = '🔵🔵 雙藍（可盲選換回好禮！）';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+
+        document.getElementById('s3MyLootGrid').innerHTML = wonIds.map(id => {
+          const it = items[id];
+          const isGood = it && it.type === 'GOOD';
+          return `
+            <div class="p-3.5 rounded-2xl ${isGood ? 'bg-wine/10 border border-wine/30' : 'bg-sage/15 border border-sage/30'} text-center space-y-1">
+              <span class="font-serif text-xl font-black ${isGood ? 'text-wine' : 'text-sageDark'}">#${id} 號</span>
+              <span class="block text-[11px] font-bold ${isGood ? 'text-wine' : 'text-sageDark'}">
+                ${isGood ? '🔴 精選好禮' : '🔵 趣味小物'}
+              </span>
+              <span class="block text-[10px] text-coffeeLight">原送禮者：${it ? it.ownerName : '未知'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Categorize 雙紅 vs 雙藍
+      const doubleRed = [];
+      const doubleBlue = [];
+      Object.entries(players).forEach(([pKey, p]) => {
+        const wIds = p.wonItems || [];
+        const gCnt = wIds.filter(id => items[id] && items[id].type === 'GOOD').length;
+        if (gCnt === 2) doubleRed.push({ key: pKey, ...p });
+        else if (gCnt === 0 && wIds.length === 2) doubleBlue.push({ key: pKey, ...p });
+      });
+
+      const pairs = computeConflictFreePairings(doubleRed, doubleBlue, items);
+      const container = document.getElementById('s3PairingContainer');
+
+      if (pairs.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-sage/15 border border-sage/30 text-center text-xs font-bold text-sageDark">
+            🎉 奇蹟大滿貫！全場所有人在競標階段就剛好拿到「1 紅 1 藍」，無需額外交換！
+          </div>
+        `;
+      } else {
+        container.innerHTML = pairs.map((pair, idx) => `
+          <div class="p-4 rounded-2xl bg-oat border border-goldAccent/50 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-wine">平衡交換第 ${idx + 1} 組</span>
+              <span class="bg-wine text-white px-2.5 py-0.5 rounded-full text-[10px]">1 換 1 盲選</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-xl bg-white border border-wine/20">
+                <span class="block font-bold text-wine">${pair.redPlayer.name}</span>
+                <span class="text-[10px] text-coffeeLight">雙紅：${pair.redPlayer.wonItems.map(i => '#' + i).join('、')}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-sage/30">
+                <span class="block font-bold text-sageDark">${pair.bluePlayer.name}</span>
+                <span class="text-[10px] text-coffeeLight">雙藍：${pair.bluePlayer.wonItems.map(i => '#' + i).join('、')}</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-coffee font-medium leading-relaxed bg-white/80 p-2.5 rounded-xl border border-oatDark">
+              👉 請【<strong>${pair.redPlayer.name}</strong>】將禮物背在身後，由【<strong>${pair.bluePlayer.name}</strong>】直接報編號盲選 1 份交換！
+            </p>
+          </div>
+        `).join('');
+      }
+
+      // Swap Done State
+      if (roomState.swapCompleted) {
+        document.getElementById('btnConfirmSwapDone').classList.add('hidden');
+        document.getElementById('s3SwapDoneBanner').classList.remove('hidden');
+      } else {
+        document.getElementById('btnConfirmSwapDone').classList.remove('hidden');
+        document.getElementById('s3SwapDoneBanner').classList.add('hidden');
+      }
+
+      // Full 1..14 Truth List
+      let truthHtml = '';
+      for (let i = 1; i <= 14; i++) {
+        const it = items[i];
+        if (!it) continue;
+        const isGood = it.type === 'GOOD';
+        truthHtml += `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-oat border border-oatDark">
+            <div>
+              <span class="font-bold ${isGood ? 'text-wine' : 'text-sageDark'}">#${i} 號</span>
+              <span class="ml-1.5 text-[11px] px-1.5 py-0.5 rounded ${isGood ? 'bg-wine/10 text-wine' : 'bg-sage/15 text-sageDark'}">
+                ${isGood ? '🔴 精選好禮' : '🔵 趣味小物'}
+              </span>
+            </div>
+            <div class="text-right text-[11px] text-coffeeLight">
+              送禮：<strong>${it.ownerName}</strong> · 得標：<strong>${it.wonBy || '無'}</strong>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('s3FullTruthList').innerHTML = truthHtml;
+    }
+
+    function computeConflictFreePairings(redList, blueList, items) {
+      const n = Math.min(redList.length, blueList.length);
+      if (n === 0) return [];
+
+      function isLegalPair(rPlayer, bPlayer) {
+        const rCanGive = (rPlayer.wonItems || []).some(id => items[id] && items[id].ownerKey !== bPlayer.key);
+        const bCanGive = (bPlayer.wonItems || []).some(id => items[id] && items[id].ownerKey !== rPlayer.key);
+        return rCanGive && bCanGive;
+      }
+
+      const usedBlue = new Array(blueList.length).fill(false);
+      const chosen = [];
+
+      function dfs(rIdx) {
+        if (rIdx === n) return true;
+        for (let bIdx = 0; bIdx < blueList.length; bIdx++) {
+          if (!usedBlue[bIdx] && isLegalPair(redList[rIdx], blueList[bIdx])) {
+            usedBlue[bIdx] = true;
+            chosen.push({ redPlayer: redList[rIdx], bluePlayer: blueList[bIdx] });
+            if (dfs(rIdx + 1)) return true;
+            chosen.pop();
+            usedBlue[bIdx] = false;
+          }
+        }
+        return false;
+      }
+
+      if (dfs(0)) return chosen;
+      return redList.slice(0, n).map((rp, i) => ({ redPlayer: rp, bluePlayer: blueList[i] }));
+    }
+
+    document.getElementById('btnConfirmSwapDone').addEventListener('click', async () => {
+      try {
+        await syncWrite(activeRoomId, (state) => {
+          state.swapCompleted = true;
+          return state;
+        });
+        showToast('🎉 全場平衡交換完成！準備大拆禮與合照！', '🎄');
+      } catch (err) {
+        showToast(`更新失敗：${err.message}`, '❌');
+      }
+    });
+
+    // Boot
+    switchScreen('screenLogin');
+    initFromUrlAndBackup();
+  </script>
+</body>
+</html>
