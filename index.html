@@ -83,9 +83,10 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
 
 @keyframes fxPop{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
-  15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
-  80%{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}
+  8%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  90%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}
 }
 #tvFxBanner{
   position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;
@@ -93,7 +94,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   color:#FFF6E8;padding:30px 44px;border-radius:24px;text-align:center;
   box-shadow:0 20px 60px rgba(0,0,0,.75);pointer-events:none;
 }
-#tvFxBanner.show{display:block!important;animation:fxPop 2.8s ease forwards}
+#tvFxBanner.show{display:block!important;animation:fxPop 5s ease forwards}
 </style>
 </head>
 <body>
@@ -142,9 +143,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
             <div class="sub" style="font-size:15px">目前最高出價</div>
             <div id="tvHiBid" class="tv-bid">0 點</div>
           </div>
-          <div id="tvTracker" style="text-align:left;font-size:18px;background:#231915;padding:12px 20px;border-radius:14px;border:1px solid #5C463B">
-            等待玩家入場...
-          </div>
+
         </div>
       </div>
 
@@ -172,7 +171,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   <!-- 登入大廳 -->
   <section id="vLogin" class="card">
     <div style="text-align:center;margin-bottom:12px">
-      <span class="badge ok">Firebase · 極簡遙控器版</span>
+      <span class="badge ok">Firebase · 電視清爽 + 鎖定加價版</span>
       <h2 style="margin-top:6px">進入聖誕拍賣會場</h2>
       <div class="sub">先入場再鎖門開標 · 只限 +5/+10/+20 · 流標扣一半</div>
     </div>
@@ -384,7 +383,7 @@ function triggerTVFx(title,sub){
   b.classList.remove('hidden','show');
   void b.offsetWidth;
   b.classList.add('show');
-  setTimeout(()=>{b.classList.remove('show');b.classList.add('hidden');},2900);
+  setTimeout(()=>{b.classList.remove('show');b.classList.add('hidden');},5100);
 }
 function renderCoins(pts){
   const safePts=Math.max(0,pts);
@@ -594,6 +593,7 @@ async function quickBid(delta){
   const me=st.players[meNorm];
   if(st.auc.stage!=='bidding')return toast('尚未開始競標！',1);
   if(!st.auc.entered?.[meNorm])return toast('未入場不能喊價！',1);
+  if(st.auc.bidder===meNorm)return toast('你目前已經是最高價，不需再加價！',1);
   const v=(st.auc.hi||0)+delta;
   if(v>me.pts)return toast(`點數不足（目前剩 ${me.pts} 點）！`,1);
   const ok=await mutate(s=>{
@@ -768,7 +768,7 @@ function render(){
           mbs.style.borderColor='#A7D3B8';
           mbb.style.color='#2F4F3E';
           mbb.textContent=`👑 你目前領先（已出 ${myLastBid} 點）`;
-          mbSub.textContent=`若得標，預計還剩 ${Math.max(0, me.pts - myLastBid)} 點`;
+          mbSub.textContent=`已鎖定加價按鈕 · 若得標預計還剩 ${Math.max(0, me.pts - myLastBid)} 點`;
         }else if(myLastBid>0){
           mbs.style.background='#FDF6F6';
           mbs.style.borderColor='#F2D5D5';
@@ -782,9 +782,9 @@ function render(){
           mbb.textContent='還沒出價（抬頭看電視價位）';
           mbSub.textContent=`目前手上有 ${me.pts} 點可用`;
         }
-        $('bq5').disabled=(curHi+5>me.pts);
-        $('bq10').disabled=(curHi+10>me.pts);
-        $('bq20').disabled=(curHi+20>me.pts);
+        $('bq5').disabled=isLeading || (curHi+5>me.pts);
+        $('bq10').disabled=isLeading || (curHi+10>me.pts);
+        $('bq20').disabled=isLeading || (curHi+20>me.pts);
         $('bq5').innerHTML=`+5<div style="font-size:11px;font-weight:400;opacity:.9">出 ${curHi+5} 點</div>`;
         $('bq10').innerHTML=`+10<div style="font-size:11px;font-weight:400;opacity:.9">出 ${curHi+10} 點</div>`;
         $('bq20').innerHTML=`+20<div style="font-size:11px;font-weight:400;opacity:.9">出 ${curHi+20} 點</div>`;
@@ -864,7 +864,8 @@ function renderTV(){
         const wName = st.players[latest.w]?.name || '幸運兒';
         triggerTVFx(`🎁 #${latest.lot} 號流標分配給「${wName}」！`,`扣除剩餘一半點數（${latest.p} 點）`);
       }else{
-        triggerTVFx(`🔨 #${latest.lot} 號敲槌結標！`,`最終成交價 ${latest.p} 點`);
+        const wName = st.players[latest.w]?.name || '神秘得主';
+        triggerTVFx(`🔨 恭喜「${wName}」得標！`,`#${latest.lot} 號 · 最終成交價 ${latest.p} 點`);
       }
     }
     lastTVDoneLen=doneList.length;
@@ -874,7 +875,6 @@ function renderTV(){
       $('tvLotNum').textContent='準備開拍';
       $('tvPitch').classList.add('hidden');
       $('tvHiBid').textContent='-';
-      $('tvTracker').textContent='等待下一輪開始...';
       lastTVBid=0;
     }else{
       $('tvStatus').textContent=stage==='entry'?'🎟️ 入場表態中（入場費 5 點）':'🔥 已鎖門！火熱競標中';
@@ -892,11 +892,7 @@ function renderTV(){
       }
       lastTVBid=st.auc.hi||0;
 
-      const eligible=ps.filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur);
-      const entCnt=eligible.filter(p=>entered[p.norm]).length;
-      const passCnt=eligible.filter(p=>!entered[p.norm]&&passed[p.norm]).length;
-      const waitCnt=eligible.length-entCnt-passCnt;
-      $('tvTracker').innerHTML=`🎟️ 已入場：<b>${entCnt}</b> 人<br>⏭️ 已 Pass：<b>${passCnt}</b> 人<br>⏳ 未表態：<b>${waitCnt}</b> 人`;
+
     }
     $('tvHist').innerHTML=doneList.length?doneList.slice().reverse().map(x=>`<div class="item-row"><b>#${x.lot} 號</b><span>${x.auto?`🎁 流標 → <b>${st.players[x.w]?.name||'?'}</b> <b style="color:#F3C669">${x.p} 點</b>`:`成交 <b style="color:#F3C669">${x.p} 點</b>`}</span></div>`).join(''):'<div class="sub">尚無結標紀錄</div>';
   }
