@@ -19,8 +19,8 @@ main{max-width:480px;margin:0 auto;padding:14px}
 .card{background:#FFF;border:1px solid #E6DDD2;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(74,56,46,.06)}
 .row{display:flex;gap:8px;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #DFD5C7;background:#F9F6F0;font-size:14px;color:#4A382E;margin-top:4px;margin-bottom:10px}
-input:focus,textarea:focus{outline:none;border-color:#8B2626;background:#FFF}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #DFD5C7;background:#F9F6F0;font-size:14px;color:#4A382E;margin-top:4px;margin-bottom:10px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#8B2626;background:#FFF}
 button{width:100%;padding:11px 14px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5}
 .btn-wine{background:#8B2626;color:#FFF}
@@ -58,7 +58,7 @@ button:disabled{opacity:.5}
   <!-- 登入大廳 -->
   <section id="vLogin" class="card">
     <div style="text-align:center;margin-bottom:12px">
-      <span class="badge ok">超輕量即時同步版</span>
+      <span class="badge ok">Firebase 專屬穩定版</span>
       <h2 style="margin-top:6px">進入聖誕拍賣會場</h2>
       <div class="sub">前一週抽籤投稿 · 當天輸入相同名字恢復進度</div>
     </div>
@@ -75,10 +75,21 @@ button:disabled{opacity:.5}
     </div>
     <div id="fCreate" class="hidden">
       <div style="background:#FAF4EC;border:1px solid #EADBC8;padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px">
-        👑 系統將自動建立專屬雲端房間並產生邀請連結，貼到 LINE 群組即可讓大家免打房號加入！
+        👑 建房時可自訂人數（測試時可選 3 人，正式派對選 7 人），系統會自動產生 1～(人數×2) 號籤池！
       </div>
-      <label class="sub"><b>主持人名字（你也是 7 位玩家之一）</b></label>
+      <label class="sub"><b>主持人名字（你也是玩家之一）</b></label>
       <input id="inHost" placeholder="請輸入主持人名字">
+      <label class="sub"><b>本場玩家總人數</b></label>
+      <select id="inMaxPlayers">
+        <option value="3">3 人（共 6 份禮物 · 適合測試）</option>
+        <option value="4">4 人（共 8 份禮物）</option>
+        <option value="5">5 人（共 10 份禮物）</option>
+        <option value="6">6 人（共 12 份禮物）</option>
+        <option value="7" selected>7 人（共 14 份禮物 · 正式場）</option>
+        <option value="8">8 人（共 16 份禮物）</option>
+        <option value="9">9 人（共 18 份禮物）</option>
+        <option value="10">10 人（共 20 份禮物）</option>
+      </select>
       <button id="bCreate" class="btn-wine" onclick="createRoom()">✨ 建立雲端房間並取得連結</button>
     </div>
   </section>
@@ -132,11 +143,11 @@ button:disabled{opacity:.5}
         <h3 style="margin-top:6px">🎤 100% 匿名讀稿小抄（依編號排序）</h3>
         <div class="sub" style="margin-bottom:8px">已完全隱藏送禮者姓名與好壞標記，防止主持人破梗。</div>
         <div id="hPitchList" style="max-height:240px;overflow-y:auto;margin-bottom:10px"></div>
-        <button class="btn-wine" onclick="startAuction()">🚀 全員到齊，啟動 14 輪拍賣</button>
+        <button id="bStartAuc" class="btn-wine" onclick="startAuction()">🚀 全員到齊，啟動拍賣</button>
       </div>
     </div>
 
-    <!-- 階段二：現場 14 輪競標 -->
+    <!-- 階段二：現場競標 -->
     <div id="sAuc" class="hidden">
       <div class="card row" style="justify-content:space-between">
         <div>
@@ -152,7 +163,7 @@ button:disabled{opacity:.5}
 
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
-          <span id="rBadge" class="badge" style="background:#4A382E;color:#FFF">第 1 / 14 輪</span>
+          <span id="rBadge" class="badge" style="background:#4A382E;color:#FFF">第 1 輪</span>
           <span id="aStatus" style="font-size:12px;font-weight:700;color:#8B2626">等待主持人抽籤</span>
         </div>
         <div style="background:#FAF6F0;border:1px solid #E6DDD2;border-radius:12px;padding:14px;text-align:center">
@@ -185,7 +196,7 @@ button:disabled{opacity:.5}
           <button id="bNext" class="btn-pine" onclick="drawLot()">🎲 隨機抽取下一份禮物</button>
           <button id="bHammer" class="btn-wine hidden" onclick="hammer()">🔨 敲槌結標（最高價成交）</button>
           <div id="rescueBox" class="hidden" style="background:#FFFBEB;border:1px solid #FCD34D;padding:10px;border-radius:10px;margin-top:8px">
-            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px">⚠️ 第 13/14 輪來源衝突自動救援</div>
+            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px">⚠️ 最後輪來源衝突自動救援</div>
             <div id="rescueBtns"></div>
           </div>
         </div>
@@ -218,7 +229,7 @@ button:disabled{opacity:.5}
   </main>
 
 <script>
-const PFX='c15_xmas_2026_';
+const FB_URL='https://xmas-c15-default-rtdb.asia-southeast1.firebasedatabase.app';
 let rid='',meNorm='',isHost=false,st=null,tmr=null,busy=false;
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').trim().toLowerCase().replace(/\s+/g,'');
@@ -233,18 +244,24 @@ function setBadge(cls,txt){
   const b=$('syncBadge');b.className='badge '+cls;b.textContent=txt;
 }
 async function getCloud(id){
-  const r=await fetch(`https://ntfy.sh/${encodeURIComponent(PFX+id)}/json?poll=1&since=all`,{cache:'no-store'});
+  const r=await fetch(`${FB_URL}/rooms/${encodeURIComponent(id)}.json`,{cache:'no-store'});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  const txt=await r.text();if(!txt.trim())return null;
-  const lines=txt.trim().split('\n');
-  for(let i=lines.length-1;i>=0;i--){
-    try{const e=JSON.parse(lines[i]);if(e.event==='message'&&e.message){const d=JSON.parse(e.message);if(d&&d.roomId===id)return d;}}catch(x){}
-  }
-  return null;
+  const d=await r.json();
+  if(!d)return null;
+  if(!d.players)d.players={};
+  if(!d.auc)d.auc={};
+  if(!d.auc.done)d.auc.done=[];
+  if(!d.auc.owners)d.auc.owners={};
+  Object.values(d.players).forEach(p=>{if(!p.won)p.won=[];});
+  return d;
 }
 async function putCloud(obj){
   obj.updatedAt=Date.now();
-  const r=await fetch(`https://ntfy.sh/${encodeURIComponent(PFX+obj.roomId)}`,{method:'POST',body:JSON.stringify(obj)});
+  const r=await fetch(`${FB_URL}/rooms/${encodeURIComponent(obj.roomId)}.json`,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(obj)
+  });
   if(!r.ok)throw new Error('HTTP '+r.status);
   localStorage.setItem('xc_'+obj.roomId,JSON.stringify(obj));
   return obj;
@@ -254,9 +271,14 @@ async function mutate(fn){
   try{
     const cur=(await getCloud(rid))||st;
     const nxt=JSON.parse(JSON.stringify(cur));
+    if(!nxt.players)nxt.players={};
+    if(!nxt.auc)nxt.auc={done:[],owners:{}};
+    if(!nxt.auc.done)nxt.auc.done=[];
+    if(!nxt.auc.owners)nxt.auc.owners={};
+    Object.values(nxt.players).forEach(p=>{if(!p.won)p.won=[];});
     if(fn(nxt)===false){busy=false;return false;}
     await putCloud(nxt);st=nxt;
-    setBadge('ok','同步中 '+new Date().toTimeString().slice(0,5));
+    setBadge('ok','Firebase 同步中 '+new Date().toTimeString().slice(0,5));
     render();return true;
   }catch(e){setBadge('err','重試中');toast('連線不穩請重試：'+e.message,1);return false;}
   finally{busy=false;}
@@ -266,23 +288,25 @@ function swTab(t){
   $('fJoin').classList.toggle('hidden',!j);$('fCreate').classList.toggle('hidden',j);
   $('tJoin').className='btn-tab'+(j?' active':'');$('tCreate').className='btn-tab'+(!j?' active':'');
 }
-function allocNums(pl){
+function allocNums(pl, maxP){
+  const total = (maxP || 7) * 2;
   const u=new Set();Object.values(pl||{}).forEach(p=>{u.add(p.g);u.add(p.b);});
-  const a=[];for(let i=1;i<=14;i++)if(!u.has(i))a.push(i);
+  const a=[];for(let i=1;i<=total;i++)if(!u.has(i))a.push(i);
   if(a.length<2)return null;
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return{g:a[0],b:a[1]};
 }
 async function createRoom(){
   const raw=$('inHost').value.trim();if(!raw)return toast('請輸入主持人名字！',1);
+  const maxP=parseInt($('inMaxPlayers').value,10)||7;
   const btn=$('bCreate');btn.disabled=true;btn.textContent='⏳ 建立中...';
   try{
     const id='xmas1226-'+Math.random().toString(36).slice(2,6);
-    const n=norm(raw),nums=allocNums({});
-    const init={roomId:id,host:n,phase:'prep',
+    const n=norm(raw),nums=allocNums({},maxP);
+    const init={roomId:id,host:n,maxP:maxP,phase:'prep',
       players:{[n]:{name:raw,norm:n,g:nums.g,b:nums.b,gp:'',bp:'',pts:100,won:[]}},
       auc:{cur:null,hi:0,bidder:null,done:[],owners:{[nums.g]:{o:n,t:'g'},[nums.b]:{o:n,t:'b'}}}};
-    await putCloud(init);enter(id,n,init);toast('🎉 建房成功！快複製連結貼到 LINE');
+    await putCloud(init);enter(id,n,init);toast(`🎉 建房成功（上限 ${maxP} 人）！快複製連結`);
   }catch(e){toast('建房失敗：'+e.message,1);}
   finally{btn.disabled=false;btn.textContent='✨ 建立雲端房間並取得連結';}
 }
@@ -292,11 +316,12 @@ async function joinRoom(){
   const btn=$('bJoin');btn.disabled=true;btn.textContent='⏳ 連線中...';
   try{
     const s=await getCloud(id);if(!s)throw new Error('找不到此房間代碼！');
+    const maxP=s.maxP||7;
     const n=norm(raw);
     if(s.players[n]){enter(id,n,s);return toast(`👋 歡迎回來，${s.players[n].name}！`);}
-    if(Object.keys(s.players).length>=7)throw new Error('房間已滿 7 人！');
+    if(Object.keys(s.players).length>=maxP)throw new Error(`房間已滿 ${maxP} 人！`);
     if(s.phase!=='prep')throw new Error('拍賣已開始，無法新增玩家！');
-    const nums=allocNums(s.players);if(!nums)throw new Error('號碼已全數發完！');
+    const nums=allocNums(s.players,maxP);if(!nums)throw new Error('號碼已全數發完！');
     s.players[n]={name:raw,norm:n,g:nums.g,b:nums.b,gp:'',bp:'',pts:100,won:[]};
     s.auc.owners[nums.g]={o:n,t:'g'};s.auc.owners[nums.b]={o:n,t:'b'};
     await putCloud(s);enter(id,n,s);toast('🎁 報到成功！已抽出專屬號碼');
@@ -308,8 +333,8 @@ function enter(id,n,s){
   localStorage.setItem('xl_r',id);localStorage.setItem('xl_n',n);
   const u=new URL(location.href);u.searchParams.set('room',id);history.replaceState({},'',u);
   $('vLogin').classList.add('hidden');$('vRoom').classList.remove('hidden');
-  setBadge('ok','同步中 '+new Date().toTimeString().slice(0,5));render();
-  clearInterval(tmr);tmr=setInterval(()=>poll(false),3000);
+  setBadge('ok','Firebase 同步中 '+new Date().toTimeString().slice(0,5));render();
+  clearInterval(tmr);tmr=setInterval(()=>poll(false),2500);
 }
 async function poll(manual){
   if(!rid||busy)return;
@@ -319,7 +344,7 @@ async function poll(manual){
     if(l){
       if(!l.players[meNorm]){toast('帳號已被主持人移除',1);return logout();}
       if(!st||l.updatedAt!==st.updatedAt){st=l;render();}
-      setBadge('ok','同步中 '+new Date().toTimeString().slice(0,5));
+      setBadge('ok','Firebase 同步中 '+new Date().toTimeString().slice(0,5));
     }
   }catch(e){setBadge('err','重連中');}
 }
@@ -345,11 +370,12 @@ async function delPlayer(tn,dn){
   if(ok)toast(`🗑️ 已刪除「${dn}」並回收號碼`);
 }
 async function startAuction(){
-  if(Object.keys(st.players).length<2)return toast('至少需 2 人報到才能開拍！',1);
-  if(!confirm('確定鎖定名單並啟動 14 輪拍賣嗎？'))return;
+  const cnt=Object.keys(st.players).length;
+  if(cnt<2)return toast('至少需 2 人報到才能開拍！',1);
+  if(!confirm(`確定鎖定 ${cnt} 位玩家名單並啟動 ${cnt*2} 輪拍賣嗎？`))return;
   await mutate(s=>{s.phase='auction';s.auc.cur=null;});
 }
-const remLots=s=>{const d=new Set(s.auc.done.map(x=>x.lot));return Object.keys(s.auc.owners).map(Number).filter(n=>!d.has(n));};
+const remLots=s=>{const d=new Set((s.auc.done||[]).map(x=>x.lot));return Object.keys(s.auc.owners).map(Number).filter(n=>!d.has(n));};
 async function drawLot(){
   await mutate(s=>{
     const r=remLots(s);if(!r.length){s.phase='reveal';return;}
@@ -359,7 +385,8 @@ async function drawLot(){
 function addBid(d){const b=parseInt($('inBid').value,10)||(st?.auc?.hi||0);$('inBid').value=b+d;}
 async function bid(){
   const v=parseInt($('inBid').value,10),me=st.players[meNorm];
-  const max=me.won.length===0?Math.min(90,me.pts-1):me.pts;
+  const wonLen=(me.won||[]).length;
+  const max=wonLen===0?Math.min(90,me.pts-1):me.pts;
   if(!v||v<=st.auc.hi)return toast(`出價需高於 ${st.auc.hi} 點！`,1);
   if(v>max)return toast(`超過最高可出價上限（${max} 點）！`,1);
   const ok=await mutate(s=>{
@@ -372,7 +399,8 @@ async function hammer(){
   const {cur,bidder,hi}=st.auc;
   if(!cur||!bidder||hi<=0)return toast('尚無人出價，無法結標！',1);
   await mutate(s=>{
-    const w=s.players[bidder];w.pts-=hi;w.won.push({lot:cur,p:hi});
+    const w=s.players[bidder];w.pts-=hi;if(!w.won)w.won=[];w.won.push({lot:cur,p:hi});
+    if(!s.auc.done)s.auc.done=[];
     s.auc.done.push({lot:cur,w:bidder,p:hi});s.auc.cur=null;s.auc.hi=0;s.auc.bidder=null;
     if(!remLots(s).length)s.phase='reveal';
   });
@@ -380,9 +408,9 @@ async function hammer(){
 }
 async function rescueSwap(hn,hlot,clot){
   await mutate(s=>{
-    const h=s.players[hn],i=h.won.findIndex(x=>x.lot===hlot);if(i<0)return false;
+    const h=s.players[hn],i=(h.won||[]).findIndex(x=>x.lot===hlot);if(i<0)return false;
     h.won[i].lot=clot;
-    const ci=s.auc.done.findIndex(x=>x.lot===hlot);if(ci>=0)s.auc.done[ci].lot=clot;
+    const ci=(s.auc.done||[]).findIndex(x=>x.lot===hlot);if(ci>=0)s.auc.done[ci].lot=clot;
     s.auc.cur=hlot;s.auc.hi=0;s.auc.bidder=null;
   });
   toast('✨ 已完成換標救援！');
@@ -393,6 +421,7 @@ async function resetRoom(){
 }
 function render(){
   const me=st?.players?.[meNorm];if(!me)return;
+  const maxP=st.maxP||7;
   $('dName').textContent=me.name;$('dHost').classList.toggle('hidden',!isHost);$('dRoom').textContent=rid;
   $('sPrep').classList.toggle('hidden',st.phase!=='prep');
   $('sAuc').classList.toggle('hidden',st.phase!=='auction');
@@ -403,7 +432,8 @@ function render(){
     $('lblG').textContent='#'+me.g+' 號';$('lblB').textContent='#'+me.b+' 號';
     if(document.activeElement!==$('txtG')&&!$('txtG').value)$('txtG').value=me.gp||'';
     if(document.activeElement!==$('txtB')&&!$('txtB').value)$('txtB').value=me.bp||'';
-    const ps=Object.values(st.players);$('pCount').textContent=`${ps.length} / 7 人`;
+    const ps=Object.values(st.players);$('pCount').textContent=`${ps.length} / ${maxP} 人`;
+    $('bStartAuc').textContent=`🚀 全員到齊，啟動 ${ps.length*2} 輪拍賣`;
     $('pList').innerHTML=ps.map(p=>`<div class="item-row"><div><b>${p.name}</b> ${p.norm===st.host?'<span class="sub" style="color:#8B2626">(主持)</span>':''}</div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&p.norm!==meNorm?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','${p.name}')">刪除</button>`:''}</div></div>`).join('');
     $('hostPrep').classList.toggle('hidden',!isHost);
     if(isHost){
@@ -412,12 +442,12 @@ function render(){
     }
   }
   if(st.phase==='auction'){
-    const tot=Object.keys(st.auc.owners).length,cur=st.auc.cur;
+    const tot=Object.keys(st.auc.owners).length,cur=st.auc.cur,meWon=me.won||[],doneList=st.auc.done||[];
     $('myPts').textContent=me.pts;
-    const mx=me.won.length===0?Math.min(90,me.pts-1):me.pts;
-    $('myMax').textContent=me.won.length>=2?'已買滿 2 份':`單次最高可出：${Math.max(0,mx)} 點`;
-    $('myWon').innerHTML=me.won.length?me.won.map(g=>`<span class="tag tag-r">#${g.lot} (${g.p}點)</span>`).join(' '):'<span class="badge">尚未得標</span>';
-    $('rBadge').textContent=`第 ${Math.min(st.auc.done.length+1,tot)} / ${tot} 輪`;
+    const mx=meWon.length===0?Math.min(90,me.pts-1):me.pts;
+    $('myMax').textContent=meWon.length>=2?'已買滿 2 份':`單次最高可出：${Math.max(0,mx)} 點`;
+    $('myWon').innerHTML=meWon.length?meWon.map(g=>`<span class="tag tag-r">#${g.lot} (${g.p}點)</span>`).join(' '):'<span class="badge">尚未得標</span>';
+    $('rBadge').textContent=`第 ${Math.min(doneList.length+1,tot)} / ${tot} 輪`;
     if(!cur){
       $('aStatus').textContent='等待抽籤';$('curLot').textContent='準備抽下一份';
       $('curPitch').classList.add('hidden');$('bidBox').classList.add('hidden');
@@ -426,7 +456,7 @@ function render(){
       const oi=st.auc.owners[cur],op=st.players[oi.o];
       $('curPitch').textContent=(oi.t==='g'?op.gp:op.bp)||'（未填寫文字，由主持人現場描述外觀）';
       $('curPitch').classList.remove('hidden');$('bidBox').classList.remove('hidden');
-      const mine=cur===me.g||cur===me.b,full=me.won.length>=2;
+      const mine=cur===me.g||cur===me.b,full=meWon.length>=2;
       $('wSelf').classList.toggle('hidden',!mine);$('wFull').classList.toggle('hidden',mine||!full);
       $('bidForm').classList.toggle('hidden',mine||full);
       const hb=st.auc.bidder?st.players[st.auc.bidder]?.name:null;
@@ -436,22 +466,22 @@ function render(){
     if(isHost){
       $('bNext').classList.toggle('hidden',!!cur);$('bHammer').classList.toggle('hidden',!cur);
       const rb=$('rescueBox');
-      if(cur&&Object.values(st.players).filter(p=>p.won.length<2&&p.g!==cur&&p.b!==cur).length===0){
+      if(cur&&Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur).length===0){
         rb.classList.remove('hidden');
-        const stuck=new Set(Object.values(st.players).filter(p=>p.won.length<2).map(p=>p.norm)),btns=[];
-        Object.values(st.players).forEach(h=>{if(h.won.length===2)h.won.forEach(w=>{
+        const stuck=new Set(Object.values(st.players).filter(p=>(p.won||[]).length<2).map(p=>p.norm)),btns=[];
+        Object.values(st.players).forEach(h=>{if((h.won||[]).length===2)h.won.forEach(w=>{
           if(h.g!==cur&&h.b!==cur&&!stuck.has(st.auc.owners[w.lot].o))
             btns.push(`<button class="btn-soft" style="margin-bottom:4px;text-align:left" onclick="rescueSwap('${h.norm}',${w.lot},${cur})">🔄 將「${h.name}」的 #${w.lot} 號與 #${cur} 號互換</button>`);
         });});
         $('rescueBtns').innerHTML=btns.join('')||'<div class="sub">請主持人手動協調最後交換</div>';
       }else rb.classList.add('hidden');
     }
-    $('histList').innerHTML=st.auc.done.length?st.auc.done.slice().reverse().map(x=>`<div class="item-row"><b>#${x.lot} 號</b><span>以 <b style="color:#8B2626">${x.p} 點</b> 成交</span></div>`).join(''):'尚無結標紀錄';
+    $('histList').innerHTML=doneList.length?doneList.slice().reverse().map(x=>`<div class="item-row"><b>#${x.lot} 號</b><span>以 <b style="color:#8B2626">${x.p} 點</b> 成交</span></div>`).join(''):'尚無結標紀錄';
   }
   if(st.phase==='reveal'){
     const ps=Object.values(st.players),ow=st.auc.owners,dg=[],db=[];
     $('revList').innerHTML=ps.map(p=>{
-      const [g1,g2]=p.won,t1=g1?ow[g1.lot]?.t:null,t2=g2?ow[g2.lot]?.t:null;
+      const [g1,g2]=p.won||[],t1=g1?ow[g1.lot]?.t:null,t2=g2?ow[g2.lot]?.t:null;
       if(t1==='g'&&t2==='g')dg.push(p);if(t1==='b'&&t2==='b')db.push(p);
       const tg=(g,t)=>g?`<span class="tag ${t==='g'?'tag-r':'tag-b'}">#${g.lot} ${t==='g'?'精選好禮':'趣味小物'} (${st.players[ow[g.lot]?.o]?.name||'?'})</span>`:'';
       return`<div style="background:#F9F6F0;padding:10px;border-radius:10px;margin-bottom:6px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><b>${p.name}</b><span class="sub">剩餘 ${p.pts} 點</span></div><div>${tg(g1,t1)} ${tg(g2,t2)}</div></div>`;
@@ -460,8 +490,8 @@ function render(){
     else{
       let h='';for(let i=0;i<Math.min(dg.length,db.length);i++){
         const gh=dg[i],bh=db[i];
-        const gg=gh.won.find(x=>ow[x.lot].o!==bh.norm)||gh.won[0];
-        const bg=bh.won.find(x=>ow[x.lot].o!==gh.norm)||bh.won[0];
+        const gg=(gh.won||[]).find(x=>ow[x.lot].o!==bh.norm)||gh.won[0];
+        const bg=(bh.won||[]).find(x=>ow[x.lot].o!==gh.norm)||bh.won[0];
         h+=`<div style="background:#FDF6F6;border:1px solid #F2D5D5;padding:10px;border-radius:10px;margin-bottom:6px;font-size:12px"><b style="color:#8B2626">第 ${i+1} 組平衡交換：</b><div>請 <b>${bh.name}</b>（雙小物）與 <b>${gh.name}</b>（雙好禮）盲選交換：<b>#${gg.lot} 號 ⇄ #${bg.lot} 號</b></div></div>`;
       }
       $('swapList').innerHTML=h;
