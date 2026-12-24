@@ -20,7 +20,7 @@ body.tv-mode .sub{color:#C8B8A6}
 .badge.ok{background:#E7F2EC;color:#2F4F3E}
 .badge.err{background:#FCE8E8;color:#8B2626}
 main{max-width:480px;margin:0 auto;padding:14px}
-body.tv-mode main{max-width:960px;padding:20px}
+body.tv-mode main{max-width:1280px;padding:14px 20px}
 .card{background:#FFF;border:1px solid #E6DDD2;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(74,56,46,.06)}
 body.tv-mode .card{background:#2E221D;border-color:#523E35;color:#FBF8F3;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .row{display:flex;gap:8px;align-items:center}
@@ -122,6 +122,43 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
 #screenFlash.gold{background:radial-gradient(circle,rgba(255,228,132,.55),rgba(212,160,23,.25));animation:screenFlash .7s ease}
 #screenFlash.red{background:radial-gradient(circle,rgba(239,68,68,.5),rgba(139,38,38,.3));animation:screenFlash .9s ease}
 #screenFlash.green{background:radial-gradient(circle,rgba(74,222,128,.45),rgba(47,79,62,.25));animation:screenFlash .8s ease}
+
+/* 電視/平板投影模式「真相揭曉」一頁看清全部 7 人（免捲動） */
+body.tv-mode { padding-bottom: 8px; }
+body.tv-mode header { padding: 6px 16px; }
+body.tv-mode main { max-width: 1280px; padding: 10px 14px; }
+body.tv-mode #vTV { padding-bottom: 0; }
+body.tv-mode #vTV > .card:first-child { padding: 8px 14px; margin-bottom: 8px; }
+body.tv-mode #tvRev .card {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+body.tv-mode #tvRev h2 { font-size: 22px; margin-bottom: 0; }
+body.tv-mode #tvRev h3 { font-size: 15px; margin-bottom: 6px; }
+body.tv-mode #tvSwap .item-row {
+  padding: 6px 12px;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+body.tv-mode #tvRevList {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+body.tv-mode #tvRevList .item-row {
+  padding: 8px 10px;
+  margin-bottom: 0;
+  gap: 4px;
+}
+body.tv-mode #tvRevList .item-row .tag {
+  font-size: 12px !important;
+  padding: 3px 6px !important;
+  line-height: 1.25;
+}
+@media (max-width: 820px) {
+  body.tv-mode #tvRevList { grid-template-columns: repeat(2, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -154,7 +191,10 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   <section id="vTV" class="hidden">
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px">
       <div><span class="badge ok">📺 電視大螢幕看板</span> <code id="tvRoomCode" style="margin-left:8px;font-size:14px;color:#F3C669"></code></div>
-      <div id="tvRound" style="font-size:18px;font-weight:800;color:#F3C669">準備中</div>
+      <div class="row" style="gap:10px">
+        <button type="button" class="btn-soft" style="width:auto;padding:5px 10px;font-size:12px;background:#3A2C25;border-color:#7A5C3E;color:#F3C669" onclick="testAudio()">🔊 測試/開啟音效</button>
+        <div id="tvRound" style="font-size:18px;font-weight:800;color:#F3C669">準備中</div>
+      </div>
     </div>
 
     <div id="tvPrep" class="card" style="text-align:center;padding:32px 20px">
@@ -209,7 +249,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   <!-- 登入大廳 -->
   <section id="vLogin" class="card">
     <div style="text-align:center;margin-bottom:12px">
-      <span class="badge ok">Firebase · 隱私登入版</span>
+      
       <h2 style="margin-top:6px">進入聖誕拍賣會場</h2>
       <div class="sub">先入場再鎖門開標 · 只限 +5/+10/+20 · 流標扣一半</div>
     </div>
@@ -286,17 +326,18 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
         <div id="saveTime" class="sub" style="text-align:center;margin-top:6px"></div>
       </div>
 
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <h3 style="margin:0">📋 全場報到與交稿進度</h3>
-          <span id="pCount" class="badge">0 / 7 人</span>
-        </div>
-        <div id="pList"></div>
+      <div id="guestPrepHint" class="card" style="text-align:center;padding:16px">
+        <div id="guestPrepStatus" style="font-size:14px;font-weight:700;color:#6E5A4F">✍️ 尚未交稿，請完成上方兩則介紹詞並按下儲存</div>
       </div>
 
       <div id="hostPrep" class="card hidden" style="border:2px solid #8B2626">
-        <span class="tag tag-r">主持人專屬後台</span>
-        <div class="sub" style="margin:8px 0 10px">全員報到與交稿完成後，點擊下方按鈕即可啟動拍賣（開拍前不顯示介紹詞，保留主持人盲猜樂趣！）。</div>
+        <span class="tag tag-r">拍賣官專屬後台</span>
+        <div class="row" style="justify-content:space-between;margin:10px 0 8px">
+          <h3 style="margin:0">📋 全場報到與交稿進度</h3>
+          <span id="pCount" class="badge">0 / 7 人</span>
+        </div>
+        <div id="pList" style="margin-bottom:12px"></div>
+        <div class="sub" style="margin:0 0 10px">全員報到與交稿完成後，點擊下方按鈕即可啟動拍賣（開拍前不顯示介紹詞，保留盲猜樂趣！）。</div>
         <button id="bStartAuc" class="btn-wine" onclick="startAuction()">🚀 全員到齊，啟動拍賣</button>
       </div>
     </div>
@@ -370,6 +411,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
           <div class="sub" style="color:#8B2626;font-weight:700;margin-bottom:6px">👑 主持人控場面板</div>
           <button id="bNext" class="btn-pine" onclick="drawLot()">🎲 隨機抽取下一份禮物</button>
           <button id="bStartBid" class="btn-gold hidden" onclick="startBiddingPhase()">🔥 關閉入場並開始競標</button>
+          <button id="bForceLock" class="btn-soft hidden" style="margin-top:6px;background:#FFF4D6;border-color:#E5CFA0;color:#8A5A00" onclick="forceLockDoor()">⚠️ 有人離席？直接鎖門開始競標</button>
           <button id="bHammer" class="btn-wine hidden" style="margin-top:8px" onclick="hammer()">🔨 敲槌結標（最高價成交）</button>
           <button id="bNoBidAssign" class="btn-gold hidden" style="margin-top:8px" onclick="autoAssignNoBid()">🎁 流標分配（扣一半 · 5的倍數捨去）</button>
           <div id="roundTracker" class="status-box hidden"></div>
@@ -448,6 +490,12 @@ function sfxReveal(){
   playTone(523.25,0.18,'triangle',0.2,0);      // C5
   playTone(659.25,0.18,'triangle',0.2,0.14);   // E5
   playTone(783.99,0.4,'triangle',0.22,0.28);   // G5
+}
+function testAudio(){
+  ensureAudio();
+  sfxWin();
+  flashScreen('gold');
+  toast('🔊 音效已開啟並測試播放！');
 }
 function flashScreen(color){
   const el=$('screenFlash');
@@ -572,7 +620,7 @@ async function joinRoom(){
   try{
     const s=await getCloud(id);if(!s)throw new Error('找不到此房間代碼！');
     const maxP=s.maxP||7,n=norm(raw);
-    if(s.players[n]){enter(id,n,s);return toast(`👋 歡迎回來，${s.players[n].name}！`);}
+    if(s.players[n]){enter(id,n,s);return toast(s.host===n?'👋 歡迎回來，拍賣官！':'👋 歡迎回來，競買人！');}
     if(Object.keys(s.players).length>=maxP)throw new Error(`房間已滿 ${maxP} 人！`);
     if(s.phase!=='prep')throw new Error('拍賣已開始，無法新增玩家！');
     const nums=allocNums(s.players,maxP);if(!nums)throw new Error('號碼已全數發完！');
@@ -663,6 +711,10 @@ async function startBiddingPhase(){
     s.auc.stage='bidding';
   });
   toast('🔥 已關閉入場，正式開始競標喊價！');
+}
+async function forceLockDoor(){
+  if(!confirm('確定不等未表態的玩家，直接鎖門並開始競標嗎？'))return;
+  await startBiddingPhase();
 }
 async function forceReveal(){
   const rem=remLots(st);
@@ -792,7 +844,7 @@ function computeSwapPairs(players,ow){
 function render(){
   const me=st?.players?.[meNorm];if(!me)return;
   const maxP=st.maxP||7;
-  $('dName').textContent=me.name;$('dHost').classList.toggle('hidden',!isHost);
+  $('dName').textContent=isHost?'拍賣官':'競買人';$('dHost').classList.toggle('hidden',!isHost);
   $('bOpenTV').classList.toggle('hidden',!isHost);
   $('dRoom').textContent=rid;
   $('sPrep').classList.toggle('hidden',st.phase!=='prep');
@@ -811,8 +863,25 @@ function render(){
     if(document.activeElement!==$('txtB')&&!$('txtB').value){$('txtB').value=me.bp||'';updCnt('B');}
     const ps=Object.values(st.players);$('pCount').textContent=`${ps.length} / ${maxP} 人`;
     $('bStartAuc').textContent=`🚀 全員到齊，啟動 ${ps.length*2} 輪拍賣`;
-    $('pList').innerHTML=ps.map(p=>`<div class="item-row"><div><b>${p.name}</b> ${p.norm===st.host?'<span class="sub" style="color:#8B2626">(主持)</span>':''}</div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&p.norm!==meNorm?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','${p.name}')">刪除</button>`:''}</div></div>`).join('');
+    $('pList').innerHTML=ps.map((p,idx)=>{
+      const isMe=p.norm===meNorm;
+      const isH=p.norm===st.host;
+      let label='';
+      if(isMe){
+        label = isH ? '拍賣官（你）' : '競買人（你）';
+      }else{
+        label = isH ? '拍賣官' : '競買人';
+      }
+      return `<div class="item-row"><div><b>${label}</b></div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&!isMe?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','競買人')">刪除</button>`:''}</div></div>`;
+    }).join('');
     $('hostPrep').classList.toggle('hidden',!isHost);
+    $('guestPrepHint').classList.toggle('hidden',isHost);
+    if(!isHost){
+      const doneMe=!!(me.gp && me.bp);
+      const gs=$('guestPrepStatus');
+      gs.textContent = doneMe ? '✅ 你已交稿！請靜候拍賣官開拍' : '✍️ 尚未交稿，請填寫上方兩則介紹詞並按下儲存';
+      gs.style.color = doneMe ? '#2F4F3E' : '#92400E';
+    }
 
   }
   if(st.phase==='auction'){
@@ -923,24 +992,45 @@ function render(){
     $('hostAuc').classList.toggle('hidden',!isHost);
     if(isHost){
       $('bNext').classList.toggle('hidden',!!cur);
-      $('bStartBid').classList.toggle('hidden',!cur||stage!=='entry');
+      const eligibleHost=cur?Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur):[];
+      const entCntH=eligibleHost.filter(p=>entered[p.norm]).length;
+      const passCntH=eligibleHost.filter(p=>!entered[p.norm]&&passed[p.norm]).length;
+      const waitCntH=eligibleHost.length-entCntH-passCntH;
+      const allPassInEntry=(stage==='entry' && cur && eligibleHost.length>0 && waitCntH===0 && entCntH===0);
+
+      const bSB=$('bStartBid');
+      const showStartBtn=cur && stage==='entry' && !allPassInEntry;
+      bSB.classList.toggle('hidden',!showStartBtn);
+      if(showStartBtn){
+        if(waitCntH>0){
+          bSB.disabled=true;
+          bSB.textContent=`⏳ 尚有 ${waitCntH} 人未表態（請等全員表態）`;
+        }else{
+          bSB.disabled=false;
+          bSB.textContent='🔥 關閉入場並開始競標';
+        }
+      }
+      $('bForceLock').classList.toggle('hidden',!(showStartBtn && waitCntH>0));
       $('bHammer').classList.toggle('hidden',!cur||stage!=='bidding'||st.auc.hi<=0);
-      $('bNoBidAssign').classList.toggle('hidden',!cur||stage!=='bidding'||st.auc.hi>0);
+      $('bNoBidAssign').classList.toggle('hidden',!cur || (!allPassInEntry && (stage!=='bidding' || st.auc.hi>0)));
       // 只有在所有禮物都分配完成（remLots === 0）時才顯示，避免最後一輪有來源衝突時誤按跳過
       $('bForceReveal').classList.toggle('hidden', remLots(st).length > 0);
       const rt=$('roundTracker');
       if(cur){
-        const eligible=Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur);
-        const entCnt=eligible.filter(p=>entered[p.norm]).length;
-        const passCnt=eligible.filter(p=>!entered[p.norm]&&passed[p.norm]).length;
-        const waitCnt=eligible.length-entCnt-passCnt;
         rt.classList.remove('hidden');
-        rt.innerHTML=`<div style="font-weight:700;margin-bottom:4px">👀 本輪狀態（可參與 ${eligible.length} 人）</div>
-          <div>🎟️ 已入場：<b>${entCnt}</b>　⏭️ Pass：<b>${passCnt}</b>　⏳ 未表態：<b>${waitCnt}</b></div>`;
+        let statusHint='';
+        if(allPassInEntry){
+          statusHint='<div style="margin-top:6px;color:#8B2626;font-weight:800">⚠️ 本輪全員 Pass，無人參與！可直接點上方「流標分配」</div>';
+        }else if(stage==='entry' && waitCntH===0 && entCntH>0){
+          statusHint='<div style="margin-top:6px;color:#2F4F3E;font-weight:800">✅ 全員已表態完畢，可按「關閉入場並開始競標」</div>';
+        }
+        rt.innerHTML=`<div style="font-weight:700;margin-bottom:4px">👀 本輪狀態（可參與 ${eligibleHost.length} 人）</div>
+          <div>🎟️ 已入場：<b>${entCntH}</b>　⏭️ Pass：<b>${passCntH}</b>　⏳ 未表態：<b>${waitCntH}</b></div>${statusHint}`;
       }else rt.classList.add('hidden');
       const hasRescue = cur && Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur).length===0;
       if(hasRescue){
         $('bStartBid').classList.add('hidden');
+        $('bForceLock').classList.add('hidden');
         $('bHammer').classList.add('hidden');
         $('bNoBidAssign').classList.add('hidden');
       }
@@ -1050,8 +1140,8 @@ function renderTV(){
     $('tvRound').textContent='真相揭曉';
     const ow=st.auc.owners,{dg,db}=computeSwapPairs(ps,ow);
     $('tvRevList').innerHTML=ps.map(p=>{
-      const tg=(g)=>{if(!g)return'';const t=ow[g.lot]?.t;return`<span class="tag ${t==='g'?'tag-r':'tag-b'}" style="font-size:14px;padding:4px 10px">#${g.lot} ${t==='g'?'精選好禮':'趣味小物'} (${st.players[ow[g.lot]?.o]?.name||'?'})${g.auto?` · 流標${g.p}點`:''}</span>`;};
-      return`<div class="item-row" style="flex-direction:column;align-items:flex-start;gap:6px"><div><b>${p.name}</b> <span class="sub">剩餘 ${p.pts} 點</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${(p.won||[]).map(tg).join('')}</div></div>`;
+      const tg=(g)=>{if(!g)return'';const t=ow[g.lot]?.t;return`<span class="tag ${t==='g'?'tag-r':'tag-b'}">#${g.lot} ${t==='g'?'好禮':'小物'} (${st.players[ow[g.lot]?.o]?.name||'?'})${g.auto?` · 流標${g.p}`:''}</span>`;};
+      return`<div class="item-row" style="flex-direction:column;align-items:flex-start;gap:5px"><div style="width:100%;display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">${p.name}</b><span class="sub" style="font-size:12px">剩 ${p.pts} 點</span></div><div style="display:flex;flex-direction:column;gap:4px;width:100%">${(p.won||[]).map(tg).join('')}</div></div>`;
     }).join('');
     if(!dg.length||!db.length)$('tvSwap').innerHTML='<div style="color:#8CE0B0;font-weight:700">🎉 全員自然平衡，無需額外交換！</div>';
     else{
