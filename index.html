@@ -51,8 +51,8 @@ body.tv-mode .item-row{background:#3A2C25;border-color:#5C463B;font-size:16px;pa
 .tag-w{background:#FEF3C7;color:#92400E}
 .tag-r{background:#FCE8E8;color:#8B2626}
 .tag-b{background:#E8F1F8;color:#24527A}
-.pitch-box{background:#FFF;border:1px solid #EFE8DE;border-radius:10px;padding:12px;font-size:14px;text-align:left;margin-top:10px;line-height:1.6}
-body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;color:#FFF6E8;padding:20px 24px;border-radius:16px}
+.pitch-box{background:#FFF;border:1px solid #EFE8DE;border-radius:10px;padding:12px;font-size:14px;text-align:center;margin-top:10px;line-height:1.6}
+body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;color:#FFF6E8;padding:20px 24px;border-radius:16px;text-align:center}
 .warn{padding:12px;border-radius:12px;font-size:13px;font-weight:700;text-align:center;margin-top:8px}
 .status-box{background:#F9F6F0;border:1px solid #E6DDD2;border-radius:10px;padding:10px;margin-top:10px;font-size:12px}
 .hidden{display:none!important}
@@ -95,9 +95,37 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   box-shadow:0 20px 60px rgba(0,0,0,.75);pointer-events:none;
 }
 #tvFxBanner.show{display:block!important;animation:fxPop 5s ease forwards}
+/* 突發狀況閃卡彈窗 */
+.flash-overlay{
+  position:fixed;inset:0;z-index:90;background:rgba(35,25,21,.75);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  backdrop-filter:blur(3px);
+}
+.flash-card{
+  width:100%;max-width:420px;background:#FFFBF0;border:3px solid #D97706;
+  border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.45);
+  animation:flashPop .35s cubic-bezier(.22,1,.36,1);
+}
+@keyframes flashPop{
+  0%{opacity:0;transform:scale(.85) translateY(16px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+/* 視覺閃光特效（iPhone + 電視皆適用） */
+@keyframes screenFlash{
+  0%{opacity:0}
+  25%{opacity:.85}
+  100%{opacity:0}
+}
+#screenFlash{
+  position:fixed;inset:0;z-index:120;pointer-events:none;opacity:0;
+}
+#screenFlash.gold{background:radial-gradient(circle,rgba(255,228,132,.55),rgba(212,160,23,.25));animation:screenFlash .7s ease}
+#screenFlash.red{background:radial-gradient(circle,rgba(239,68,68,.5),rgba(139,38,38,.3));animation:screenFlash .9s ease}
+#screenFlash.green{background:radial-gradient(circle,rgba(74,222,128,.45),rgba(47,79,62,.25));animation:screenFlash .8s ease}
 </style>
 </head>
 <body>
+<div id="screenFlash"></div>
 <header>
   <div>
     <div class="sub">🎄 2026.12.26 · 18:00 · C15</div>
@@ -109,6 +137,16 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
 <div id="tvFxBanner" class="hidden">
   <div id="tvFxTitle" style="font-size:28px;color:#F3C669;font-weight:900"></div>
   <div id="tvFxSub" style="font-size:22px;margin-top:8px"></div>
+</div>
+<div id="rescueModal" class="flash-overlay hidden">
+  <div class="flash-card">
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="font-size:36px;line-height:1.1">⚠️</div>
+      <h3 style="font-size:19px;color:#92400E;margin-top:4px;margin-bottom:4px">突發狀況：來源衝突！</h3>
+      <div class="sub" style="color:#78350F;font-size:13px">最後一輪的禮物剛好是唯一缺額者自己準備的，請直接點選下方任一組進行<b>換標救援</b>：</div>
+    </div>
+    <div id="rescueModalBtns" style="margin-top:12px"></div>
+  </div>
 </div>
 
 <main>
@@ -171,7 +209,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   <!-- 登入大廳 -->
   <section id="vLogin" class="card">
     <div style="text-align:center;margin-bottom:12px">
-      <span class="badge ok">Firebase · 電視清爽 + 鎖定加價版</span>
+      <span class="badge ok">Firebase · 聲光閃爍全平台版</span>
       <h2 style="margin-top:6px">進入聖誕拍賣會場</h2>
       <div class="sub">先入場再鎖門開標 · 只限 +5/+10/+20 · 流標扣一半</div>
     </div>
@@ -181,9 +219,13 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
     </div>
     <div id="fJoin">
       <label class="sub"><b>房間代碼（點連結會自動帶入）</b></label>
-      <input id="inRoom" placeholder="例如：xmas1226-ab12">
-      <label class="sub"><b>你的名字（當天請輸入相同名字）</b></label>
+      <input id="inRoom" placeholder="例如：xmas1226-ab12" oninput="loadQuickNames()">
+      <label class="sub"><b>你的名字（當天請輸入與報到時完全相同的名字）</b></label>
       <input id="inName" placeholder="請輸入名字或暱稱">
+      <div id="quickNamesBox" class="hidden" style="margin:-4px 0 10px">
+        <div class="sub" style="margin-bottom:4px">👇 已報到名單快選（點名字自動填入）：</div>
+        <div id="quickNamesList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
       <button id="bJoin" class="btn-pine" onclick="joinRoom()">✨ 進入房間並抽籤 / 登入</button>
     </div>
     <div id="fCreate" class="hidden">
@@ -234,11 +276,18 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
           <div class="num-box num-good"><div style="font-size:12px;font-weight:700">🔴 精選好禮</div><div id="myG" class="big-num">#-</div></div>
           <div class="num-box num-bad"><div style="font-size:12px;font-weight:700">🔵 趣味小物</div><div id="myB" class="big-num">#-</div></div>
         </div>
-        <label class="sub" style="color:#8B2626"><b>給 <span id="lblG">#-</span>（精選好禮）的不說謊介紹詞：</b></label>
-        <textarea id="txtG" rows="2" placeholder="只能陳述事實不能說謊！可真誠推薦或反向吐槽..."></textarea>
-        <label class="sub" style="color:#24527A"><b>給 <span id="lblB">#-</span>（趣味小物）的不說謊介紹詞：</b></label>
-        <textarea id="txtB" rows="2" placeholder="只能陳述事實不能說謊！可浮誇包裝或誠實描述..."></textarea>
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <label class="sub" style="color:#8B2626"><b>給 <span id="lblG">#-</span>（精選好禮）的不說謊介紹詞：</b></label>
+          <span id="cntG" class="sub" style="font-weight:700">0 / 50</span>
+        </div>
+        <textarea id="txtG" rows="2" maxlength="50" oninput="updCnt('G')" placeholder="限 50 字內！只能陳述事實不能說謊，可真誠推薦或反向吐槽..."></textarea>
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <label class="sub" style="color:#24527A"><b>給 <span id="lblB">#-</span>（趣味小物）的不說謊介紹詞：</b></label>
+          <span id="cntB" class="sub" style="font-weight:700">0 / 50</span>
+        </div>
+        <textarea id="txtB" rows="2" maxlength="50" oninput="updCnt('B')" placeholder="限 50 字內！只能陳述事實不能說謊，可浮誇包裝或誠實描述..."></textarea>
         <button id="bSave" class="btn-pine" onclick="savePitch()">💾 儲存 / 更新我的介紹詞</button>
+        <div id="saveTime" class="sub" style="text-align:center;margin-top:6px"></div>
       </div>
 
       <div class="card">
@@ -251,9 +300,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
 
       <div id="hostPrep" class="card hidden" style="border:2px solid #8B2626">
         <span class="tag tag-r">主持人專屬後台</span>
-        <h3 style="margin-top:6px">🎤 100% 匿名讀稿小抄（依編號排序）</h3>
-        <div class="sub" style="margin-bottom:8px">已完全隱藏送禮者姓名與好壞標記，防止主持人破梗。</div>
-        <div id="hPitchList" style="max-height:240px;overflow-y:auto;margin-bottom:10px"></div>
+        <div class="sub" style="margin:8px 0 10px">全員報到與交稿完成後，點擊下方按鈕即可啟動拍賣（開拍前不顯示介紹詞，保留主持人盲猜樂趣！）。</div>
         <button id="bStartAuc" class="btn-wine" onclick="startAuction()">🚀 全員到齊，啟動拍賣</button>
       </div>
     </div>
@@ -363,10 +410,59 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
 const FB_URL='https://xmas-c15-default-rtdb.asia-southeast1.firebasedatabase.app';
 const ENTRY_FEE=5;
 let rid='',meNorm='',isHost=false,isTV=false,st=null,tmr=null,busy=false;
-let lastTVBid=0,lastTVDoneLen=0;
+let lastTVBid=0,lastTVDoneLen=0,lastTVStage='entry',lastMeDoneLen=-1,lastMeStage='entry',lastMePhase='',lastTVPhase='';
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').trim().toLowerCase().replace(/\s+/g,'');
 
+let _audioCtx=null;
+function ensureAudio(){
+  try{
+    if(!_audioCtx)_audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(_audioCtx.state==='suspended')_audioCtx.resume();
+  }catch(e){}
+}
+function playTone(freq,dur,type='sine',vol=0.18,delay=0){
+  try{
+    ensureAudio();
+    if(!_audioCtx)return;
+    const osc=_audioCtx.createOscillator();
+    const gain=_audioCtx.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,_audioCtx.currentTime+delay);
+    gain.gain.setValueAtTime(vol,_audioCtx.currentTime+delay);
+    gain.gain.exponentialRampToValueAtTime(0.001,_audioCtx.currentTime+delay+dur);
+    osc.connect(gain);gain.connect(_audioCtx.destination);
+    osc.start(_audioCtx.currentTime+delay);
+    osc.stop(_audioCtx.currentTime+delay+dur);
+  }catch(e){}
+}
+function sfxWin(){
+  playTone(659.25,0.18,'triangle',0.22,0);     // E5
+  playTone(880,0.32,'triangle',0.22,0.14);     // A5
+}
+function sfxLock(){
+  playTone(330,0.22,'square',0.12,0);          // E4
+  playTone(220,0.38,'sawtooth',0.12,0.16);     // A3
+}
+function sfxAlert(){
+  playTone(523.25,0.18,'square',0.15,0);       // C5
+  playTone(523.25,0.18,'square',0.15,0.22);    // C5
+}
+function sfxReveal(){
+  playTone(523.25,0.18,'triangle',0.2,0);      // C5
+  playTone(659.25,0.18,'triangle',0.2,0.14);   // E5
+  playTone(783.99,0.4,'triangle',0.22,0.28);   // G5
+}
+function flashScreen(color){
+  const el=$('screenFlash');
+  if(!el)return;
+  el.className='';
+  void el.offsetWidth;
+  el.className=color;
+}
+function vib(pattern){
+  try{if(navigator.vibrate)navigator.vibrate(pattern);}catch(e){}
+}
 function toast(m,err){
   const t=$('toast');t.textContent=m;
   t.style.background=err?'#8B2626':'#2F4F3E';
@@ -446,6 +542,22 @@ async function mutate(fn){
   }catch(e){setBadge('err','重試中');toast('連線不穩請重試：'+e.message,1);return false;}
   finally{busy=false;}
 }
+let _qnTmr=null;
+function loadQuickNames(){
+  clearTimeout(_qnTmr);
+  const id=$('inRoom').value.trim().toLowerCase();
+  if(id.length<6){$('quickNamesBox').classList.add('hidden');return;}
+  _qnTmr=setTimeout(async()=>{
+    try{
+      const s=await getCloud(id);
+      if(!s||!s.players){$('quickNamesBox').classList.add('hidden');return;}
+      const ps=Object.values(s.players);
+      if(!ps.length){$('quickNamesBox').classList.add('hidden');return;}
+      $('quickNamesList').innerHTML=ps.map(p=>`<button type="button" class="btn-soft" style="width:auto;padding:4px 10px;border-radius:99px;font-size:12px" onclick="$('inName').value='${p.name.replace(/'/g,"\'")}'">${p.name}</button>`).join('');
+      $('quickNamesBox').classList.remove('hidden');
+    }catch(e){$('quickNamesBox').classList.add('hidden');}
+  },400);
+}
 function swTab(t){
   const j=t==='join';
   $('fJoin').classList.toggle('hidden',!j);$('fCreate').classList.toggle('hidden',j);
@@ -491,7 +603,7 @@ async function joinRoom(){
   finally{btn.disabled=false;btn.textContent='✨ 進入房間並抽籤 / 登入';}
 }
 function enter(id,n,s){
-  rid=id;meNorm=n;st=s;isHost=s.host===n;
+  rid=id;meNorm=n;st=s;isHost=s.host===n;lastMeDoneLen=(s.auc?.done||[]).length;lastMeStage=s.auc?.stage||'entry';lastMePhase=s.phase||'prep';
   localStorage.setItem('xl_r',id);localStorage.setItem('xl_n',n);
   const u=new URL(location.href);u.searchParams.set('room',id);u.searchParams.delete('tv');history.replaceState({},'',u);
   $('vLogin').classList.add('hidden');$('vTV').classList.add('hidden');$('vRoom').classList.remove('hidden');
@@ -522,10 +634,25 @@ function copyTVLink(){
   const u=new URL(location.href);u.searchParams.set('room',rid);u.searchParams.set('tv','1');
   navigator.clipboard?.writeText(u.toString()).then(()=>toast('📺 已複製電視投影連結！')).catch(()=>prompt('請複製電視連結：',u.toString()));
 }
+function updCnt(k){
+  const el=$('txt'+k),c=$('cnt'+k);
+  if(!el||!c)return;
+  const len=el.value.length;
+  c.textContent=`${len} / 50`;
+  c.style.color=len>=50?'#8B2626':'#8C7A6B';
+}
 async function savePitch(){
   const gp=$('txtG').value.trim(),bp=$('txtB').value.trim();
+  if(gp.length>50||bp.length>50)return toast('介紹詞請控制在 50 字以內！',1);
   const ok=await mutate(s=>{s.players[meNorm].gp=gp;s.players[meNorm].bp=bp;});
-  if(ok)toast('✅ 介紹詞已儲存！');
+  if(ok){
+    const t=new Date().toTimeString().slice(0,5);
+    const bs=$('bSave');
+    bs.textContent='✅ 已儲存（可隨時修改）';
+    $('saveTime').textContent=`上次儲存時間：${t}`;
+    setTimeout(()=>{bs.textContent='💾 儲存 / 更新我的介紹詞';},2500);
+    toast('✅ 介紹詞已儲存！');
+  }
 }
 async function delPlayer(tn,dn){
   if(!confirm(`確定刪除「${dn}」並回收號碼嗎？`))return;
@@ -558,6 +685,10 @@ async function startBiddingPhase(){
   toast('🔥 已關閉入場，正式開始競標喊價！');
 }
 async function forceReveal(){
+  const rem=remLots(st);
+  if(rem.length>0){
+    return toast(`⚠️ 還有 ${rem.length} 份禮物（#${rem.join(', #')}）尚未拍賣完成！請先完成拍賣或使用「換標救援」。`,1);
+  }
   if(!confirm('確定結束競標並進入「真相揭曉」畫面嗎？'))return;
   await mutate(s=>{s.phase='reveal';s.auc.cur=null;});
 }
@@ -687,33 +818,49 @@ function render(){
   $('sPrep').classList.toggle('hidden',st.phase!=='prep');
   $('sAuc').classList.toggle('hidden',st.phase!=='auction');
   $('sRev').classList.toggle('hidden',st.phase!=='reveal');
+  if(st.phase!=='auction'||!isHost)$('rescueModal').classList.add('hidden');
+  if(lastMePhase && lastMePhase!=='reveal' && st.phase==='reveal'){
+    vib([500,180,500]);flashScreen('gold');sfxReveal();
+  }
+  lastMePhase=st.phase;
 
   if(st.phase==='prep'){
     $('myG').textContent='#'+me.g;$('myB').textContent='#'+me.b;
     $('lblG').textContent='#'+me.g+' 號';$('lblB').textContent='#'+me.b+' 號';
-    if(document.activeElement!==$('txtG')&&!$('txtG').value)$('txtG').value=me.gp||'';
-    if(document.activeElement!==$('txtB')&&!$('txtB').value)$('txtB').value=me.bp||'';
+    if(document.activeElement!==$('txtG')&&!$('txtG').value){$('txtG').value=me.gp||'';updCnt('G');}
+    if(document.activeElement!==$('txtB')&&!$('txtB').value){$('txtB').value=me.bp||'';updCnt('B');}
     const ps=Object.values(st.players);$('pCount').textContent=`${ps.length} / ${maxP} 人`;
     $('bStartAuc').textContent=`🚀 全員到齊，啟動 ${ps.length*2} 輪拍賣`;
     $('pList').innerHTML=ps.map(p=>`<div class="item-row"><div><b>${p.name}</b> ${p.norm===st.host?'<span class="sub" style="color:#8B2626">(主持)</span>':''}</div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&p.norm!==meNorm?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','${p.name}')">刪除</button>`:''}</div></div>`).join('');
     $('hostPrep').classList.toggle('hidden',!isHost);
-    if(isHost){
-      const all=[];ps.forEach(p=>{all.push({n:p.g,t:p.gp});all.push({n:p.b,t:p.bp});});all.sort((a,b)=>a.n-b.n);
-      $('hPitchList').innerHTML=all.map(x=>`<div style="background:#FAF6F0;padding:8px;border-radius:8px;margin-bottom:6px;font-size:12px"><b style="color:#8B2626">#${x.n} 號介紹詞</b><div>${x.t||'（尚未填寫）'}</div></div>`).join('');
-    }
+
   }
   if(st.phase==='auction'){
     const tot=Object.keys(st.auc.owners).length,cur=st.auc.cur,stage=st.auc.stage||'entry',meWon=me.won||[],doneList=st.auc.done||[];
     const entered=st.auc.entered||{},passed=st.auc.passed||{};
+    if(lastMeDoneLen>=0 && doneList.length>lastMeDoneLen){
+      const latest=doneList[doneList.length-1];
+      if(latest.w===meNorm){
+        vib([120,60,120]);flashScreen('green');sfxWin();
+        if(latest.auto) toast(`🎁 流標 #${latest.lot} 號由你扣一半（${latest.p} 點）收下！`);
+        else toast(`🎉 恭喜你得標 #${latest.lot} 號禮物！（扣除 ${latest.p} 點）`);
+      }
+    }
+    lastMeDoneLen=doneList.length;
     renderCoins(me.pts);
     $('myWon').innerHTML=meWon.length?meWon.map(g=>`<span class="tag tag-r">#${g.lot}</span>`).join(' '):'<span class="badge">尚未獲得</span>';
     $('rBadge').textContent=`第 ${Math.min(doneList.length+1,tot)} / ${tot} 輪`;
 
     if(!cur){
+      lastMeStage='entry';
       $('aStatus').textContent='等待抽籤';
       $('idleHint').classList.remove('hidden');
       $('bidBox').classList.add('hidden');
     }else{
+      if(lastMeStage==='entry' && stage==='bidding'){
+        vib([350,120,350]);flashScreen('red');sfxLock();
+      }
+      lastMeStage=stage;
       $('aStatus').textContent=stage==='entry'?'🎟️ 入場表態階段':'🔥 競標中（已鎖門）';
       $('idleHint').classList.add('hidden');
       $('bidBox').classList.remove('hidden');
@@ -799,7 +946,8 @@ function render(){
       $('bStartBid').classList.toggle('hidden',!cur||stage!=='entry');
       $('bHammer').classList.toggle('hidden',!cur||stage!=='bidding'||st.auc.hi<=0);
       $('bNoBidAssign').classList.toggle('hidden',!cur||stage!=='bidding'||st.auc.hi>0);
-      $('bForceReveal').classList.toggle('hidden',doneList.length<tot-1);
+      // 只有在所有禮物都分配完成（remLots === 0）時才顯示，避免最後一輪有來源衝突時誤按跳過
+      $('bForceReveal').classList.toggle('hidden', remLots(st).length > 0);
       const rt=$('roundTracker');
       if(cur){
         const eligible=Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur);
@@ -810,16 +958,30 @@ function render(){
         rt.innerHTML=`<div style="font-weight:700;margin-bottom:4px">👀 本輪狀態（可參與 ${eligible.length} 人）</div>
           <div>🎟️ 已入場：<b>${entCnt}</b>　⏭️ Pass：<b>${passCnt}</b>　⏳ 未表態：<b>${waitCnt}</b></div>`;
       }else rt.classList.add('hidden');
+      const hasRescue = cur && Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur).length===0;
+      if(hasRescue){
+        $('bStartBid').classList.add('hidden');
+        $('bHammer').classList.add('hidden');
+        $('bNoBidAssign').classList.add('hidden');
+      }
       const rb=$('rescueBox');
-      if(cur&&Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur).length===0){
+      const rm=$('rescueModal');
+      if(hasRescue){
         rb.classList.remove('hidden');
+        if(rm.classList.contains('hidden')) vib([400,150,400]);flashScreen('red');sfxAlert();
+        rm.classList.remove('hidden');
         const stuck=new Set(Object.values(st.players).filter(p=>(p.won||[]).length<2).map(p=>p.norm)),btns=[];
         Object.values(st.players).forEach(h=>{if((h.won||[]).length===2)h.won.forEach(w=>{
           if(h.g!==cur&&h.b!==cur&&!stuck.has(st.auc.owners[w.lot]?.o))
-            btns.push(`<button class="btn-soft" style="margin-bottom:4px;text-align:left" onclick="rescueSwap('${h.norm}',${w.lot},${cur})">🔄 將「${h.name}」的 #${w.lot} 號與 #${cur} 號互換</button>`);
+            btns.push(`<button class="btn-gold" style="margin-bottom:8px;text-align:center;font-size:14px;padding:12px" onclick="rescueSwap('${h.norm}',${w.lot},${cur})">🔄 將「${h.name}」的 #${w.lot} 號與 #${cur} 號互換</button>`);
         });});
-        $('rescueBtns').innerHTML=btns.join('')||'<div class="sub">請主持人手動協調</div>';
-      }else rb.classList.add('hidden');
+        const btnHtml=btns.join('')||'<div class="sub">請主持人手動協調</div>';
+        $('rescueBtns').innerHTML=btnHtml;
+        $('rescueModalBtns').innerHTML=btnHtml;
+      }else{
+        rb.classList.add('hidden');
+        rm.classList.add('hidden');
+      }
     }
   }
   if(st.phase==='reveal'){
@@ -860,6 +1022,7 @@ function renderTV(){
 
     if(doneList.length>lastTVDoneLen){
       const latest=doneList[doneList.length-1];
+      flashScreen('gold');sfxWin();
       if(latest.auto){
         const wName = st.players[latest.w]?.name || '幸運兒';
         triggerTVFx(`🎁 #${latest.lot} 號流標分配給「${wName}」！`,`扣除剩餘一半點數（${latest.p} 點）`);
@@ -876,7 +1039,12 @@ function renderTV(){
       $('tvPitch').classList.add('hidden');
       $('tvHiBid').textContent='-';
       lastTVBid=0;
+      lastTVStage='entry';
     }else{
+      if(lastTVStage==='entry' && stage==='bidding'){
+        flashScreen('red');sfxLock();triggerTVFx('🔒 已鎖門！開始競標','未入場者本輪無法再入場');
+      }
+      lastTVStage=stage;
       $('tvStatus').textContent=stage==='entry'?'🎟️ 入場表態中（入場費 5 點）':'🔥 已鎖門！火熱競標中';
       $('tvLotNum').textContent=`#${cur} 號禮物`;
       const oi=st.auc.owners[cur],op=st.players[oi.o];
@@ -897,6 +1065,8 @@ function renderTV(){
     $('tvHist').innerHTML=doneList.length?doneList.slice().reverse().map(x=>`<div class="item-row"><b>#${x.lot} 號</b><span>${x.auto?`🎁 流標 → <b>${st.players[x.w]?.name||'?'}</b> <b style="color:#F3C669">${x.p} 點</b>`:`成交 <b style="color:#F3C669">${x.p} 點</b>`}</span></div>`).join(''):'<div class="sub">尚無結標紀錄</div>';
   }
   if(st.phase==='reveal'){
+    if(lastTVPhase && lastTVPhase!=='reveal'){flashScreen('gold');sfxReveal();}
+    lastTVPhase='reveal';
     $('tvRound').textContent='真相揭曉';
     const ow=st.auc.owners,{dg,db}=computeSwapPairs(ps,ow);
     $('tvRevList').innerHTML=ps.map(p=>{
@@ -915,6 +1085,8 @@ function renderTV(){
     }
   }
 }
+window.addEventListener('touchstart',ensureAudio,{once:true});
+window.addEventListener('click',ensureAudio,{once:true});
 window.addEventListener('DOMContentLoaded',()=>{
   const params=new URLSearchParams(location.search);
   const urlRoom=params.get('room');
@@ -925,12 +1097,12 @@ window.addEventListener('DOMContentLoaded',()=>{
     $('vLogin').classList.add('hidden');
     $('vRoom').classList.add('hidden');
     $('vTV').classList.remove('hidden');
-    getCloud(rid).then(d=>{if(d){st=d;lastTVDoneLen=(d.auc?.done||[]).length;renderTV();setBadge('ok','電視同步中');}else toast('找不到房間',1);});
+    getCloud(rid).then(d=>{if(d){st=d;lastTVDoneLen=(d.auc?.done||[]).length;lastTVStage=d.auc?.stage||'entry';lastTVPhase=d.phase||'prep';renderTV();setBadge('ok','電視同步中');}else toast('找不到房間',1);});
     tmr=setInterval(()=>poll(false),2000);
     return;
   }
   const r=urlRoom||localStorage.getItem('xl_r');
-  if(r){$('inRoom').value=r;swTab('join');}
+  if(r){$('inRoom').value=r;swTab('join');loadQuickNames();}
 });
 </script>
 </body>
