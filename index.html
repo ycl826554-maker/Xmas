@@ -209,7 +209,7 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
   <!-- 登入大廳 -->
   <section id="vLogin" class="card">
     <div style="text-align:center;margin-bottom:12px">
-      <span class="badge ok">Firebase · 聲光閃爍全平台版</span>
+      <span class="badge ok">Firebase · 隱私登入版</span>
       <h2 style="margin-top:6px">進入聖誕拍賣會場</h2>
       <div class="sub">先入場再鎖門開標 · 只限 +5/+10/+20 · 流標扣一半</div>
     </div>
@@ -219,13 +219,9 @@ body.tv-mode .pitch-box{background:#3B2D26;border-color:#5E483C;font-size:24px;c
     </div>
     <div id="fJoin">
       <label class="sub"><b>房間代碼（點連結會自動帶入）</b></label>
-      <input id="inRoom" placeholder="例如：xmas1226-ab12" oninput="loadQuickNames()">
-      <label class="sub"><b>你的名字（當天請輸入與報到時完全相同的名字）</b></label>
+      <input id="inRoom" placeholder="例如：xmas1226-ab12">
+      <label class="sub"><b>你的名字（<span style="color:#8B2626">請輸入與報到時完全相同的名字</span>）</b></label>
       <input id="inName" placeholder="請輸入名字或暱稱">
-      <div id="quickNamesBox" class="hidden" style="margin:-4px 0 10px">
-        <div class="sub" style="margin-bottom:4px">👇 已報到名單快選（點名字自動填入）：</div>
-        <div id="quickNamesList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-      </div>
       <button id="bJoin" class="btn-pine" onclick="joinRoom()">✨ 進入房間並抽籤 / 登入</button>
     </div>
     <div id="fCreate" class="hidden">
@@ -541,22 +537,6 @@ async function mutate(fn){
     render();return true;
   }catch(e){setBadge('err','重試中');toast('連線不穩請重試：'+e.message,1);return false;}
   finally{busy=false;}
-}
-let _qnTmr=null;
-function loadQuickNames(){
-  clearTimeout(_qnTmr);
-  const id=$('inRoom').value.trim().toLowerCase();
-  if(id.length<6){$('quickNamesBox').classList.add('hidden');return;}
-  _qnTmr=setTimeout(async()=>{
-    try{
-      const s=await getCloud(id);
-      if(!s||!s.players){$('quickNamesBox').classList.add('hidden');return;}
-      const ps=Object.values(s.players);
-      if(!ps.length){$('quickNamesBox').classList.add('hidden');return;}
-      $('quickNamesList').innerHTML=ps.map(p=>`<button type="button" class="btn-soft" style="width:auto;padding:4px 10px;border-radius:99px;font-size:12px" onclick="$('inName').value='${p.name.replace(/'/g,"\'")}'">${p.name}</button>`).join('');
-      $('quickNamesBox').classList.remove('hidden');
-    }catch(e){$('quickNamesBox').classList.add('hidden');}
-  },400);
 }
 function swTab(t){
   const j=t==='join';
@@ -1102,7 +1082,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     return;
   }
   const r=urlRoom||localStorage.getItem('xl_r');
-  if(r){$('inRoom').value=r;swTab('join');loadQuickNames();}
+  if(r){$('inRoom').value=r;swTab('join');}
 });
 </script>
 </body>
