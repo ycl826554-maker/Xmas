@@ -192,7 +192,7 @@ body.tv-mode #tvRevList .item-row .tag {
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px">
       <div><span class="badge ok">📺 電視大螢幕看板</span> <code id="tvRoomCode" style="margin-left:8px;font-size:14px;color:#F3C669"></code></div>
       <div class="row" style="gap:10px">
-        <button type="button" class="btn-soft" style="width:auto;padding:5px 10px;font-size:12px;background:#3A2C25;border-color:#7A5C3E;color:#F3C669" onclick="testAudio()">🔊 測試/開啟音效</button>
+        <button type="button" id="bToggleBGM" class="btn-soft" style="width:auto;padding:5px 10px;font-size:12px;background:#3A2C25;border-color:#7A5C3E;color:#F3C669" onclick="toggleBGM()">🎵 音效 / BGM：關</button>
         <div id="tvRound" style="font-size:18px;font-weight:800;color:#F3C669">準備中</div>
       </div>
     </div>
@@ -413,6 +413,7 @@ body.tv-mode #tvRevList .item-row .tag {
           <button id="bStartBid" class="btn-gold hidden" onclick="startBiddingPhase()">🔥 關閉入場並開始競標</button>
           <button id="bForceLock" class="btn-soft hidden" style="margin-top:6px;background:#FFF4D6;border-color:#E5CFA0;color:#8A5A00" onclick="forceLockDoor()">⚠️ 有人離席？直接鎖門開始競標</button>
           <button id="bHammer" class="btn-wine hidden" style="margin-top:8px" onclick="hammer()">🔨 敲槌結標（最高價成交）</button>
+          <button id="bSoloWin" class="btn-pine hidden" style="margin-top:8px" onclick="soloEntryWin()">🎉 唯一入場者直接得標（5 點入場費折抵）</button>
           <button id="bNoBidAssign" class="btn-gold hidden" style="margin-top:8px" onclick="autoAssignNoBid()">🎁 流標分配（扣一半 · 5的倍數捨去）</button>
           <div id="roundTracker" class="status-box hidden"></div>
           <button id="bForceReveal" class="btn-soft hidden" style="margin-top:8px;background:#FCE8E8;color:#8B2626" onclick="forceReveal()">🎭 強制進入真相揭曉</button>
@@ -490,6 +491,96 @@ function sfxReveal(){
   playTone(523.25,0.18,'triangle',0.2,0);      // C5
   playTone(659.25,0.18,'triangle',0.2,0.14);   // E5
   playTone(783.99,0.4,'triangle',0.22,0.28);   // G5
+}
+
+let bgmEnabled=false, bgmTimer=null, bgmStep=0, currentBgmMode='';
+const BGM_PATTERNS = {
+  // 報到暖場：柔和聖誕音樂盒旋律 (G大調 / 輕柔正弦波)
+  prep: {
+    bpm: 112, type: 'sine', vol: 0.045, dur: 0.45,
+    notes: [
+      392, 493.88, 587.33, 493.88,   // G4 B4 D5 B4
+      440, 523.25, 659.25, 523.25,   // A4 C5 E5 C5
+      392, 493.88, 587.33, 659.25,   // G4 B4 D5 E5
+      587.33, 0, 493.88, 0           // D5 - B4 -
+    ]
+  },
+  // 入場階段：帶點神祕俏皮的撥弦低音
+  entry: {
+    bpm: 120, type: 'triangle', vol: 0.05, dur: 0.25,
+    notes: [
+      220, 0, 261.63, 0, 329.63, 293.66, 261.63, 0,
+      196, 0, 246.94, 0, 293.66, 261.63, 246.94, 0
+    ]
+  },
+  // 競標鎖門：稍緊湊的懸疑喜劇節奏
+  bidding: {
+    bpm: 146, type: 'triangle', vol: 0.055, dur: 0.2,
+    notes: [
+      220, 261.63, 220, 329.63, 220, 261.63, 293.66, 329.63,
+      196, 246.94, 196, 293.66, 196, 246.94, 261.63, 293.66
+    ]
+  },
+  // 真相揭曉：明亮歡樂的聖誕慶祝和弦
+  reveal: {
+    bpm: 138, type: 'triangle', vol: 0.05, dur: 0.35,
+    notes: [
+      523.25, 659.25, 783.99, 1046.5,
+      659.25, 783.99, 987.77, 783.99,
+      587.33, 739.99, 880, 1174.66,
+      783.99, 0, 659.25, 0
+    ]
+  }
+};
+function stopBGMLoop(){
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+}
+function startBGMLoop(mode){
+  stopBGMLoop();
+  currentBgmMode=mode;
+  if(!bgmEnabled||!isTV)return;
+  const p=BGM_PATTERNS[mode]||BGM_PATTERNS.prep;
+  const stepMs=Math.round((60/p.bpm)*1000*0.5);
+  bgmStep=0;
+  bgmTimer=setInterval(()=>{
+    if(!bgmEnabled||!isTV){stopBGMLoop();return;}
+    const freq=p.notes[bgmStep % p.notes.length];
+    if(freq>0) playTone(freq, p.dur, p.type, p.vol, 0);
+    bgmStep++;
+  }, stepMs);
+}
+function syncBGM(){
+  if(!isTV||!st)return;
+  let desired='prep';
+  if(st.phase==='prep') desired='prep';
+  else if(st.phase==='auction') desired=(st.auc?.stage==='bidding')?'bidding':'entry';
+  else if(st.phase==='reveal') desired='reveal';
+  if(bgmEnabled && desired!==currentBgmMode){
+    startBGMLoop(desired);
+  }else if(!bgmEnabled){
+    stopBGMLoop();
+    currentBgmMode='';
+  }
+}
+function toggleBGM(){
+  ensureAudio();
+  bgmEnabled=!bgmEnabled;
+  const btn=$('bToggleBGM');
+  if(btn){
+    btn.textContent=bgmEnabled?'🎵 音效 / BGM：開':'🎵 音效 / BGM：關';
+    btn.style.color=bgmEnabled?'#8CE0B0':'#F3C669';
+    btn.style.borderColor=bgmEnabled?'#4A8F6B':'#7A5C3E';
+  }
+  if(bgmEnabled){
+    sfxWin();
+    flashScreen('gold');
+    syncBGM();
+    toast('🎵 音效與背景音樂已開啟，將隨拍賣階段自動切換！');
+  }else{
+    stopBGMLoop();
+    currentBgmMode='';
+    toast('🔇 背景音樂已關閉');
+  }
 }
 function testAudio(){
   ensureAudio();
@@ -819,6 +910,34 @@ async function autoAssignNoBid(){
   });
   if(ok)toast(`🎁 流標 #${cur} 號${wasTie?'（同分隨機抽選）':''}由「${chosenName}」扣一半點數（${deducted} 點）收下！`);
 }
+async function soloEntryWin(){
+  const cur=st.auc.cur;
+  if(!cur)return;
+  let winnerName='';
+  const ok=await mutate(s=>{
+    const entered=s.auc.entered||{};
+    const validEntrants=Object.keys(entered).filter(k=>entered[k]!=='free');
+    if(validEntrants.length!==1){
+      toast('目前有效入場人數不是 1 位，無法使用單人結標！',1);
+      return false;
+    }
+    const wn=validEntrants[0];
+    const w=s.players[wn];
+    if(!w)return false;
+    // 入場費折抵：如果是 allin（原本沒先扣 5 點），這裡扣除最後 5 點；如果是正常入場（已先扣 5 點），不再多扣
+    if(entered[wn]==='allin'){
+      w.pts=Math.max(0,w.pts-5);
+    }
+    if(!w.won)w.won=[];
+    w.won.push({lot:cur,p:5,solo:true});
+    if(!s.auc.done)s.auc.done=[];
+    s.auc.done.push({lot:cur,w:wn,p:5,solo:true});
+    winnerName=w.name;
+    s.auc.cur=null;s.auc.stage='entry';s.auc.hi=0;s.auc.bidder=null;s.auc.entered={};s.auc.bidders={};s.auc.passed={};s.auc.myBids={};
+    if(!remLots(s).length)s.phase='reveal';
+  });
+  if(ok)toast(`🎉 唯一入場者「${winnerName}」以 5 點入場費直接得標 #${cur} 號！`);
+}
 async function rescueSwap(hn,hlot,clot){
   await mutate(s=>{
     const h=s.players[hn],i=(h.won||[]).findIndex(x=>x.lot===hlot);if(i<0)return false;
@@ -894,6 +1013,7 @@ function render(){
       if(latest.w===meNorm){
         vib([120,60,120]);flashScreen('green');sfxWin();
         if(latest.auto) toast(`🎁 流標 #${latest.lot} 號由你扣一半（${latest.p} 點）收下！`);
+        else if(latest.solo) toast(`🎉 唯一入場！你以 5 點入場費直接得標 #${latest.lot} 號！`);
         else toast(`🎉 恭喜你得標 #${latest.lot} 號禮物！（扣除 ${latest.p} 點）`);
       }
     }
@@ -996,12 +1116,14 @@ function render(){
       $('bNext').classList.toggle('hidden',!!cur);
       const eligibleHost=cur?Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur):[];
       const entCntH=eligibleHost.filter(p=>entered[p.norm]).length;
+      const validEntCntH=eligibleHost.filter(p=>entered[p.norm] && entered[p.norm]!=='free').length;
       const passCntH=eligibleHost.filter(p=>!entered[p.norm]&&passed[p.norm]).length;
       const waitCntH=eligibleHost.length-entCntH-passCntH;
-      const allPassInEntry=(stage==='entry' && cur && eligibleHost.length>0 && waitCntH===0 && entCntH===0);
+      const allPassInEntry=(stage==='entry' && cur && eligibleHost.length>0 && waitCntH===0 && validEntCntH===0);
+      const soloValidInEntry=(stage==='entry' && cur && eligibleHost.length>0 && waitCntH===0 && validEntCntH===1);
 
       const bSB=$('bStartBid');
-      const showStartBtn=cur && stage==='entry' && !allPassInEntry;
+      const showStartBtn=cur && stage==='entry' && !allPassInEntry && !soloValidInEntry;
       bSB.classList.toggle('hidden',!showStartBtn);
       if(showStartBtn){
         if(waitCntH>0){
@@ -1012,6 +1134,7 @@ function render(){
           bSB.textContent='🔥 關閉入場並開始競標';
         }
       }
+      $('bSoloWin').classList.toggle('hidden',!soloValidInEntry);
       $('bForceLock').classList.toggle('hidden',!(showStartBtn && waitCntH>0));
       $('bHammer').classList.toggle('hidden',!cur||stage!=='bidding'||st.auc.hi<=0);
       $('bNoBidAssign').classList.toggle('hidden',!cur || (!allPassInEntry && (stage!=='bidding' || st.auc.hi>0)));
@@ -1022,7 +1145,9 @@ function render(){
         rt.classList.remove('hidden');
         let statusHint='';
         if(allPassInEntry){
-          statusHint='<div style="margin-top:6px;color:#8B2626;font-weight:800">⚠️ 本輪全員 Pass，無人參與！可直接點上方「流標分配」</div>';
+          statusHint='<div style="margin-top:6px;color:#8B2626;font-weight:800">⚠️ 本輪無人有效入場！可直接點上方「流標分配」</div>';
+        }else if(soloValidInEntry){
+          statusHint='<div style="margin-top:6px;color:#2F4F3E;font-weight:800">🎉 全場只有 1 位有效入場者，可直接點上方「5 點直接得標」</div>';
         }else if(stage==='entry' && waitCntH===0 && entCntH>0){
           statusHint='<div style="margin-top:6px;color:#2F4F3E;font-weight:800">✅ 全員已表態完畢，可按「關閉入場並開始競標」</div>';
         }
@@ -1032,6 +1157,7 @@ function render(){
       const hasRescue = cur && Object.values(st.players).filter(p=>(p.won||[]).length<2&&p.g!==cur&&p.b!==cur).length===0;
       if(hasRescue){
         $('bStartBid').classList.add('hidden');
+        $('bSoloWin').classList.add('hidden');
         $('bForceLock').classList.add('hidden');
         $('bHammer').classList.add('hidden');
         $('bNoBidAssign').classList.add('hidden');
@@ -1056,6 +1182,7 @@ function render(){
       }
     }
   }
+  syncBGM();
   if(st.phase==='reveal'){
     const ps=Object.values(st.players),ow=st.auc.owners;
     const {dg,db}=computeSwapPairs(ps,ow);
@@ -1098,6 +1225,9 @@ function renderTV(){
       if(latest.auto){
         const wName = st.players[latest.w]?.name || '幸運兒';
         triggerTVFx(`🎁 #${latest.lot} 號流標分配給「${wName}」！`,`扣除剩餘一半點數（${latest.p} 點）`);
+      }else if(latest.solo){
+        const wName = st.players[latest.w]?.name || '幸運得主';
+        triggerTVFx(`🎉 唯一入場！「${wName}」直接得標！`,`#${latest.lot} 號 · 5 點入場費折抵成交`);
       }else{
         const wName = st.players[latest.w]?.name || '神秘得主';
         triggerTVFx(`🔨 恭喜「${wName}」得標！`,`#${latest.lot} 號 · 最終成交價 ${latest.p} 點`);
