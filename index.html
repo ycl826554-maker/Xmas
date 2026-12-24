@@ -867,12 +867,14 @@ function render(){
       const isMe=p.norm===meNorm;
       const isH=p.norm===st.host;
       let label='';
-      if(isMe){
-        label = isH ? '拍賣官（你）' : '競買人（你）';
+      if(isHost){
+        const roleTag = isH ? ' <span class="sub" style="color:#8B2626">(拍賣官)</span>' : '';
+        label = `${p.name}${roleTag}`;
       }else{
-        label = isH ? '拍賣官' : '競買人';
+        if(isMe) label = isH ? '拍賣官（你）' : '競買人（你）';
+        else label = isH ? '拍賣官' : '競買人';
       }
-      return `<div class="item-row"><div><b>${label}</b></div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&!isMe?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','競買人')">刪除</button>`:''}</div></div>`;
+      return `<div class="item-row"><div><b>${label}</b></div><div>${p.gp&&p.bp?'<span class="tag tag-g">✅ 已交稿</span>':'<span class="tag tag-w">✍️ 撰寫中</span>'}${isHost&&!isMe?` <button class="btn-soft" style="width:auto;padding:2px 7px;color:#8B2626" onclick="delPlayer('${p.norm}','${p.name.replace(/'/g,"\'")}')">刪除</button>`:''}</div></div>`;
     }).join('');
     $('hostPrep').classList.toggle('hidden',!isHost);
     $('guestPrepHint').classList.toggle('hidden',isHost);
