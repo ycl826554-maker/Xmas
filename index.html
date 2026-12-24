@@ -963,7 +963,7 @@ function computeSwapPairs(players,ow){
 function render(){
   const me=st?.players?.[meNorm];if(!me)return;
   const maxP=st.maxP||7;
-  $('dName').textContent=isHost?'拍賣官':'競買人';$('dHost').classList.toggle('hidden',!isHost);
+  $('dName').textContent=isHost?'拍賣官':`競買人（${me.name}）`;$('dHost').classList.toggle('hidden',!isHost);
   $('bOpenTV').classList.toggle('hidden',!isHost);
   $('dRoom').textContent=rid;
   $('sPrep').classList.toggle('hidden',st.phase!=='prep');
